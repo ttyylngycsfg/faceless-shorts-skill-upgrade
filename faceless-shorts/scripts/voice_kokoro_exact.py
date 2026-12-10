@@ -100,6 +100,19 @@ def load_kmodel():
         return KModel
 
 
+def make_kmodel(KModel, cfg, wts):
+    """Construct KModel across kokoro versions. PyPI 0.7.16: KModel(config, model);
+    upstream main (hexgrad/kokoro): KModel(repo_id, config, model, ...). Keyword
+    arguments work for both — positional (cfg, wts) on the new signature sends the
+    .pth path into `config` and json.load() crashes on the binary weights file."""
+    import inspect
+    params = inspect.signature(KModel.__init__).parameters
+    kwargs = {'config': str(cfg), 'model': str(wts)}
+    if 'repo_id' in params:
+        kwargs['repo_id'] = 'hexgrad/Kokoro-82M'
+    return KModel(**kwargs)
+
+
 def ensure_weights():
     import urllib.request
     MDIR.mkdir(parents=True, exist_ok=True)
@@ -242,7 +255,7 @@ def main():
     cfg, wts = ensure_weights()
     pack = load_voice_pack(voice)
     print(f'loading Kokoro model ({voice}, speed {speed})...', flush=True)
-    model = KModel(str(cfg), str(wts))
+    model = make_kmodel(KModel, cfg, wts)
     vocab = model.vocab
 
     lead = float(S.get('lead', 0.45))
