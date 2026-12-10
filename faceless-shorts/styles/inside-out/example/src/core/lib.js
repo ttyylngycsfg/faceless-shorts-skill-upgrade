@@ -1,6 +1,17 @@
 // Inside Out engine: canvas, palette, math and drawing primitives.
 // Every drawing function in the kit uses the shared `ctx` exported here (set once by main.js).
-export const W = 1080, H = 1920, FPS = 30;
+// v2: the stage size is variable (9:16 1080x1920 default, 16:9 1920x1080 supported) —
+// setSize() is called by main.js from the ?w=&h= URL params that tools/capture.mjs passes.
+// Layout helpers for shots that must work at any aspect:
+//   X(f) = f*W · Y(f) = f*H · U() = scale unit (1 at 1080x1920, 0.5625 at 1920x1080)
+//   capTopFrac() = fraction of H above which the action stays (captions own the bottom)
+export let W = 1080, H = 1920;
+export const FPS = 30;
+export function setSize(w, h) { W = w; H = h; }
+export const U = () => Math.min(W / 1080, H / 1920);
+export const X = (f) => f * W;
+export const Y = (f) => f * H;
+export const capTopFrac = () => (W > H ? 0.76 : 0.66);
 export let ctx = null;
 export function setCtx(c) { ctx = c; }
 

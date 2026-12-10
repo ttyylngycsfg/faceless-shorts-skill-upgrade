@@ -21,3 +21,6 @@ __pycache__/
 .DS_Store
 .venv/
 venv/
+
+# Exact-voice scratch dir (scripts/voice_exact.py)
+work-voice/

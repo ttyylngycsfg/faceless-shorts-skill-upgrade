@@ -1,41 +1,49 @@
 #!/bin/bash
-# Proves the v2 long-form pipeline (~1-3 min): estimate -> real voice -> exact 130 s+ timing ->
-# draft render -> ffprobe/volume checks. Prints SELFTEST LONG PASSED.
-#   bash selftest_long.sh              full check on the moon demo (draft 720x1280 render)
-#   bash selftest_long.sh --audio-only voice+timing only, no rendering (fast CI check)
-#   bash selftest_long.sh --full       1080x1920 render instead of draft
-# Needs: ffmpeg, python3 (+ pillow edge-tts for the edge voice; falls back to espeak-ng, then estimate).
+# Proves the v3 long-form 2D pipeline: word budget -> exact karaoke voice timings (>=130 s) ->
+# engine check at BOTH aspects -> cues/mix -> a draft clip with sound. Prints SELFTEST LONG PASSED.
+#   bash selftest_long.sh              full check on the moon demo (draft excerpt render)
+#   bash selftest_long.sh --audio-only voice+timing only, no Chrome render (fast CI check)
+# Needs: ffmpeg, python3 (+ edge-tts for exact timings; falls back to espeak-ng, then estimate),
+#        Node 22+ and Chrome/Chromium for the render part (CHROME=/path/to/chrome to override).
 set -u
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
-PY="${PYTHON:-python3}"
-DEMO="$SKILL/examples/long-moon-receding"
+PY="$SKILL/scripts/py"
+DEMO="$SKILL/examples/long-2d-moon-receding"
 MODE="${1:-}"
-RES=(); [ "$MODE" = "--full" ] || RES=(--draft)
 T="$HOME/faceless-shorts/_selftest-long"; rm -rf "$T"; mkdir -p "$T"; LOG="$T/selftest-long.log"; : > "$LOG"
 note() { printf '%-28s %s\n' "$1" "$2"; }
 fail=0
+cp -R "$DEMO" "$T/proj"
 
-echo "== estimate (must be >= 130 s for the demo script)" | tee -a "$LOG"
-EST=$("$PY" "$SKILL/scripts/long_video.py" "$DEMO" --estimate-only --target-seconds 130 2>&1) || fail=1
+echo "== estimate (demo script must budget >= 130 s)" | tee -a "$LOG"
+EST=$("$PY" "$SKILL/scripts/voice_exact.py" "$T/proj" --estimate-only --target-seconds 130 2>&1) || fail=1
 echo "$EST" | tee -a "$LOG"
-EST_S=$(echo "$EST" | sed -n 's/.*estimated \([0-9.]*\) s.*/\1/p' | head -1)
-awk -v s="$EST_S" 'BEGIN{exit !(s>=130)}' || { note "estimate" "FAILED: $EST_S s < 130 s"; fail=1; }
+
+echo "== exact voice (measured duration must be >= 130 s)" | tee -a "$LOG"
+"$PY" "$SKILL/scripts/voice_exact.py" "$T/proj" --min-seconds 130 --tts edge >> "$LOG" 2>&1 \
+  || "$PY" "$SKILL/scripts/voice_exact.py" "$T/proj" --min-seconds 130 --tts espeak >> "$LOG" 2>&1 \
+  || { note "voice" "FAILED (see $LOG)"; fail=1; }
+tail -3 "$LOG"
 
 if [ "$MODE" != "--audio-only" ]; then
-  echo "== render (draft 720x1280 unless --full)" | tee -a "$LOG"
-  "$PY" "$SKILL/scripts/long_video.py" "$DEMO" --min-seconds 130 --tts auto --workers 4 "${RES[@]}" \
-    --out "$T/long-selftest.mp4" >> "$LOG" 2>&1 || { note "render" "FAILED (see $LOG)"; fail=1; }
-  M="$T/long-selftest.mp4"
+  (
+    cd "$T/proj" || exit 1
+    node tools/capture.mjs check > review/check-9x16.txt 2>&1 && grep -q "CHECK OK" review/check-9x16.txt || exit 1
+    VID_W=1920 VID_H=1080 QS='&w=1920&h=1080' node tools/capture.mjs check > review/check-16x9.txt 2>&1 && grep -q "CHECK OK" review/check-16x9.txt || exit 1
+    node tools/capture.mjs cues && "$PY" tools/mix.py .
+  ) >> "$LOG" 2>&1 || { note "engine" "FAILED at an aspect check (see $LOG)"; fail=1; }
+  M="$T/proj/renders/long-selftest.mp4"
+  if [ $fail = 0 ]; then
+    ( cd "$T/proj" && FPS=24 node tools/capture.mjs video renders/long-selftest.mp4 0 12 --draft ) >> "$LOG" 2>&1 \
+      || { note "render" "FAILED (see $LOG)"; fail=1; }
+  fi
   if [ -f "$M" ]; then
-    DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$M")
-    OK=$(awk -v d="$DUR" 'BEGIN{print (d>=130)?1:0}')
     A=$(ffmpeg -v info -i "$M" -af volumedetect -vn -f null - 2>&1 | awk '/mean_volume/ {printf "%d", $5}')
-    if [ "$OK" = 1 ] && [ "${A:--99}" -gt -50 ]; then
-      note "render" "ok, ${DUR}s >= 130s · audio ${A} dB · $M"
-    else note "render" "FAILED: duration=${DUR}s audio=${A}dB"; fail=1; fi
-  else note "render" "FAILED: no output (see $LOG)"; fail=1; fi
+    if [ "${A:--99}" -gt -50 ]; then note "render" "ok, draft clip ${A} dB · checks: $T/proj/review/check-*.txt"
+    else note "render" "FAILED: clip silent ($A dB)"; fail=1; fi
+  elif [ $fail = 0 ]; then note "render" "FAILED: no clip (see $LOG)"; fail=1; fi
 else
-  note "audio-only" "skipped by flag (estimate + guard logic above are the check)"
+  note "render" "skipped by --audio-only (voice guard above is the check)"
 fi
 
 [ $fail = 0 ] && echo "SELFTEST LONG PASSED" || { echo "SELFTEST LONG FAILED. Full log: $LOG"; exit 1; }

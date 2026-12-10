@@ -1,7 +1,7 @@
-# Inside Out: flat 2D "What happens if…?" shorts, 9:16
+# Inside Out: flat 2D "What happens if...?" shorts - 9:16 and 16:9, classic Shorts and 130 s+ long films
 
 Curious, slightly shocking, satisfying. A simple flat hero, x-ray cutaways into the body, organs and props as clean
-vector shapes, bold 1-3 word captions with one yellow word, and a cut every 1-3 seconds with the camera always moving.
+vector shapes, bold karaoke captions (1-3 words in 9:16, up to 5 in 16:9) highlighting the spoken word live, and a cut every 1-3 seconds with the camera always moving.
 Example to study and copy: `example/` = **WHAT IF YOU SWALLOW GUM?** (30 s, 11 shots). Style sheet: `style-sheet.png`.
 
 ## 1. The look (rules from the sheet: do not break them)
@@ -17,7 +17,7 @@ Example to study and copy: `example/` = **WHAT IF YOU SWALLOW GUM?** (30 s, 11 s
 - Mood: curious, slightly shocking, satisfying. Accurate science, no gore, no injury on screen.
 
 ## 2. Format
-- **1080x1920, 30 fps, 25-45 s.** Lead silence 0.45 s, outro 0.9 s (they're in `script.json`).
+- **Stage size is variable (v3): 9:16 1080x1920 default, 16:9 1920x1080 supported** — `lib.js` `setSize()` from `?w=&h=`, `VID_W/VID_H` in capture. Length: 25-45 s classic examples; long films (130 s+) by chaptering more shots (demo: `examples/long-2d-moon-receding/`). 30 fps default; `FPS=24` for long renders. Lead silence 0.45 s, outro 0.9 s (they're in `script.json`). New shots MUST use `X(f)/Y(f)/U()` relative layout and keep action above `capTopFrac()` so one shots.js renders both aspects.
 - **Story shape:** hook question (hero + the thing) → x-ray: where it goes → close-up of what happens → the key fact →
   myth busted (red X) → what really happens → time passes → **twist: "but if you…"** (danger, red) → the hero's punchy
   last line to camera (loops back to the hook).
@@ -29,8 +29,10 @@ Example to study and copy: `example/` = **WHAT IF YOU SWALLOW GUM?** (30 s, 11 s
   caption-like fragments. Kokoro `am_michael` x1.0 (or `am_puck` for playful, `af_heart` for a warm female voice). Calm, curious,
   matter-of-fact. Numbers spelled as said.
 
-## 3. Captions
-`script.json` line: `{ "text": "Stuck for seven years? Total myth.", "caps": "STUCK 7 *YEARS? | TOTAL *MYTH" }`
+## 3. Captions — v3 karaoke (live word highlight)
+Every word in `data/words.json` carries its spoken `s/e`; captions.js chunks the SPOKEN words and highlights the active word yellow (pop + underline) exactly while it is spoken — past words white, upcoming dimmed. Generate timings with `scripts/voice_exact.py` (TTS word boundaries, onset-aligned; header `exact_words: true`) for exact sync; Whisper/`estimate.py` timings also work but are approximate. `caps`/`*` authoring below is the legacy chunk style, superseded by karaoke timing (chunks now come from the spoken words).
+
+Legacy format: `script.json` line: `{ "text": "Stuck for seven years? Total myth.", "caps": "STUCK 7 *YEARS? | TOTAL *MYTH" }`
 - `|` splits the line into caption chunks; `*` marks the ONE yellow word of each chunk. 1-3 words per chunk.
 - A chunk appears when its first word is spoken (matched by spelling, else by word count), pops in (0.2 s overshoot), and
   stays until the next chunk. Inter Black 150 px, white, ink outline 30 px + drop, centred at y 1400 (`CAP` in captions.js).

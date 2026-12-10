@@ -10,44 +10,56 @@ music, rendered to MP4. **Everything is code**: canvas drawing, headless Chrome 
 local Whisper word timing, numpy sound. No AI images or video, no API keys, no credits.
 `SKILL` = the folder this file is in. Projects live in `~/faceless-shorts/<short-name>/`.
 
-## Quick start (read this first — v2)
+## Quick start (read this first — v3)
 
 **New user's 60-second path** (full guide: `QUICKSTART.md` in this folder — read it before §0 on first use):
 
 ```bash
 cd SKILL
-python3 scripts/long_video.py examples/long-moon-receding --estimate-only --target-seconds 130
-python3 scripts/long_video.py examples/long-moon-receding --min-seconds 130 --tts edge
-# → a 130 s+ 1080×1920 MP4, no Chrome and no model download needed (edge-tts; pip install pillow edge-tts)
-bash scripts/setup.sh       # classic styles: Node 22+ · ffmpeg · Chrome · Kokoro+Whisper venv — prints "All set"
-bash scripts/selftest.sh    # prints "SELFTEST PASSED"
-bash scripts/selftest_long.sh   # prints "SELFTEST LONG PASSED" (130 s+ audio + draft render)
+bash scripts/setup.sh       # Node 22+ · ffmpeg · Chrome · voice venv — prints "All set"
+bash scripts/selftest.sh    # prints "SELFTEST PASSED" (classic styles)
+bash scripts/selftest_long.sh   # prints "SELFTEST LONG PASSED" (130 s+ 2D pipeline, both aspects)
+# Long-form demo (animated 2D film, NOT a slideshow — see examples/long-2d-moon-receding/README.md):
+scripts/py scripts/voice_exact.py examples/long-2d-moon-receding --min-seconds 130 --tts edge
+cd examples/long-2d-moon-receding && node tools/capture.mjs check && node tools/capture.mjs cues \
+  && scripts/py tools/mix.py . && FPS=24 node tools/capture.mjs video renders/long-2d-moon-9x16.mp4
+# 16:9 version: VID_W=1920 VID_H=1080 QS='&w=1920&h=1080' FPS=24 node tools/capture.mjs video renders/long-2d-moon-16x9.mp4
 ```
 
-## Long-form videos (130 s and up) — v2
+## Long-form videos (130 s and up) — v3: the animated 2D engine, longer
 
-When the user asks for a long video, a 2-minute explainer, a "long short", or any duration over ~60 s,
-use the **long renderer** (`scripts/long_video.py`), not a Chrome style shot list stretched thin:
+**Preserve the original styles — characters, themes, kit, captions — and write MORE of them.**
+A long video is the same film with more chapters, not a different (slide) renderer. The v2
+Pillow slideshow experiment was removed in v3 for exactly that reason; never deliver slides.
 
+- **Use a real style engine at length.** For 2D topics use **Inside Out** (upgraded in v3:
+  variable stage size, karaoke captions, space/earth kit components) — demo:
+  `examples/long-2d-moon-receding/` (39 shots, the original hero `K.man`, flat palette, procedural
+  music/SFX). 3D styles can also be chaptered longer; expect long software-GL renders (see §3D).
+- **Aspects: 9:16 (1080×1920) and 16:9 (1920×1080).** Inside Out v3 is aspect-parameterized:
+  `lib.js` `setSize/W/H/U()/X()/Y()/capTopFrac()`, `?w=&h=` page params, `VID_W/VID_H` +
+  `QS='&w=..&h=..'` in `tools/capture.mjs`. New shots MUST lay out with `X(f)/Y(f)/U()` fractions
+  and keep the action above `capTopFrac()` — one `shots.js` then renders both aspects.
+  (Legacy shot files written in absolute 1080×1920 pixels still render, framed by their `cam`, but
+  new work uses fractions.)
+- **Live subtitles, word-accurate (karaoke).** Captions highlight the ACTIVE spoken word yellow
+  (with a pop + underline) using the exact per-word `s/e` in `data/words.json`. Generate them with
+  `scripts/voice_exact.py` (edge-tts WordBoundary times, onset-aligned to the decoded audio,
+  sequence-validated against the script; `data/lines.json` header records `exact_words: true`).
+  Whisper re-timing (`words.py`) is approximate by comparison — for karaoke delivery use
+  `voice_exact.py`, and verify with `capture.mjs check` caption listing + spot frames mid-word.
 - **Budget by words.** ~2.6 spoken words/second including pauses: 130 s ≈ 340 words / ~31 lines,
-  180 s ≈ 470 words. Always run `--estimate-only --target-seconds N` before writing/synthesis.
-- **Structure for retention.** Hook (0-5 s) → chapters of ~20-30 s each (setup → escalation → twist) →
-  payoff → loop ending. One line = one cut; the picture changes every line while the voice flows
-  (sentences are still spoken in one pass and cut at word boundaries — same trick as `voice.py`).
-- **Render:** `scripts/py scripts/long_video.py <proj> --min-seconds 130 --tts auto`
-  (backends: local Kokoro when the §0 voice is installed → edge-tts → offline espeak-ng → `estimate`).
-  Each line is encoded as a segment **with its own audio** and the segments are concatenated, so
-  sync cannot drift at any length. `--min-seconds` fails the render if the measured audio is short —
-  never pass `--allow-short` for a video you call "long".
-- **Look & motion** (why it does not look like a slideshow): scenes of ~10 s rotate ui-ux-pro-max
-  "vibrant block-based" palettes (rose `#E11D48` / blue `#2563EB` on deep navy, white type at ≥4.5:1,
-  platform safe zones clear), Lucide icons per scene via better-icons (SVG, never emoji), and a
-  deterministic HyperFrames-style timeline — slow zoom + fade per line, progress = f(time), no
-  unseeded randomness. The renderer also writes classic `data/lines.json`/`words.json`, so the same
-  script can be re-rendered in a Chrome style if the user prefers that look.
-- **QA for long:** check `data/long-report.json` (`duration_seconds` ≥ target), `volumedetect` > −50 dB,
-  and the contact sheet `review/long-sheet.jpg` — spot-check beginning, middle and end frames
-  (a long video fails in the middle first). See §3b below.
+  180 s ≈ 470 words. `voice_exact.py --estimate-only --target-seconds N` before writing;
+  `--min-seconds 130` fails synthesis if the measured narration is short.
+- **Structure for retention.** Hook → chapters of ~20-30 s (setup → escalation → twist/reveal on a
+  named word via `Wd()`) → payoff → loop ending. One line = one cut; sentences still spoken in one
+  pass. Continuous objects (a drifting Moon, a slowing Earth spin) animate on film time `t`
+  across cuts inside a chapter.
+- **Render long without melting the machine:** `FPS=24` for capture (engine is time-based;
+  30 fps is the classic default). Full sequence: `voice_exact.py` → `capture.mjs check` (both
+  aspects) → `cues` → `mix.py` → `sheet` QA → `video`. See §3b.
+- **QA for long:** `data/lines.json` duration ≥ target · `exact_words: true` · contact sheet
+  beginning/middle/end · mid-word frames show the spoken word yellow · `volumedetect` > −50 dB.
 
 | style | what it makes | length · aspect |
 |---|---|---|
@@ -57,11 +69,10 @@ use the **long renderer** (`scripts/long_video.py`), not a Chrome style shot lis
 | **Stick Story** `stick-story` | "What would you do if…?" survival steps: stick people with acting eyes, flat rooms day/night, gold step cards | 30-45 s · 9:16 |
 | **Paper Atlas** `paper-atlas` | history in cut paper: parchment maps, crimson routes, gold date ribbons, period figures | 30-45 s · 9:16 |
 | **Tall Tale 3D** `tall-tale` | funny true stories: flat 2D cartoon people (big round heads, ink outlines) acting in a sunny 3D small-town world, camera always moving, one-word captions | 40-60 s · 9:16 |
-| **Long-form renderer** `long_video.py` (v2) | narrated vertical explainer/documentary at any length: per-line Pillow slides (vibrant block palettes, Lucide icons via better-icons), deterministic zoom/fade motion, optional procedural music bed. No Chrome. Demo: `examples/long-moon-receding/` | **130 s – 3 min+ · 9:16** |
+| **Inside Out Long** (v3) | the Inside Out 2D engine at length: animated hero + real-world objects (Earth, Moon, telescopes, lasers, tides, coral, eclipses), live karaoke subtitles highlighting the spoken word, chapters engineered to ~130 s+. Demo: `examples/long-2d-moon-receding/` | **130 s – 3 min+ · 9:16 and 16:9** |
 
-Classic-style lengths above are the *examples'* lengths; a Chrome style can be written long
-chapter-by-chapter, but for 130 s+ prefer the long renderer (per-line audio-backed segments =
-sync that cannot drift; see "Long-form videos" above and §3b).
+Classic-style lengths above are the *examples'* lengths. For 130 s+ write more chapters in the
+same engine (see "Long-form videos" above and §3b) — never substitute a slideshow renderer.
 
 Which style: body / health / science "what happens if" → **Deep Dive 3D** (or **Inside Out** for a lighter, faster 2D
 look) · creepy, unexplained, true crime, "this happened in 1971" → **Night File 3D** · survival, life hacks, "here's what
@@ -79,7 +90,7 @@ contact sheet and clip it names and look at them.
 ## 1. Intake (ONE message, defaults filled in)
 Ask only what's unknown, all at once: topic (or "you pick 3 ideas"), a link to a short whose format they like (optional),
 length (**classic ~30 s** · **long 130 s+** — if long, budget words first: ~340 words for 130 s, ~2.6 words/s;
-run `long_video.py --estimate-only --target-seconds N`), voice (`SKILL/scripts/py SKILL/scripts/voice.py --list`; default `am_michael`), voiceover mode:
+run `voice_exact.py --estimate-only --target-seconds N`), aspect (**9:16 1080×1920** default · **16:9 1920×1080** — Inside Out v3 renders both from one shots.js with relative layout; see STYLE.md), voice (`SKILL/scripts/py SKILL/scripts/voice.py --list`; default `am_michael`), voiceover mode:
 **AI voice** (default) · **their own recording** (they record after seeing the script; `words.py --audio`) ·
 **captions-only** (no voice yet; `estimate.py`), music (built-in bed · none · their own royalty-free file), end line / handle.
 "Just go" = the defaults.
@@ -111,20 +122,31 @@ reliable source (list them in `script.json` "sources"). Health topics: accurate,
    `SKILL/scripts/py tools/mix.py .` → QA (section 4) → `node tools/capture.mjs video renders/<name>.mp4`.
    Iterating on one shot: `node tools/capture.mjs frames review/f "4.2,4.6"` and look.
 
-## 3b. Build (long-form path, 130 s+)
+## 3b. Build (long-form path, 130 s+ — animated 2D, both aspects)
 
-1. Write `script.json` to the long word budget (see "Long-form videos" above; chapters of ~20-30 s,
-   a retention beat — question, reveal or twist — at least every chapter, loop ending).
-2. `SKILL/scripts/py SKILL/scripts/long_video.py <proj> --estimate-only --target-seconds 150` — fix the word count first.
-3. `SKILL/scripts/py SKILL/scripts/long_video.py <proj> --min-seconds 130 --tts auto --workers 4`
-   (add `--draft` for a fast 720×1280 preview pass; `--music none` to drop the bed).
-4. QA (section 4, long checklist): `data/long-report.json` duration ≥ target · `review/long-sheet.jpg`
-   beginning/middle/end frames · `volumedetect` mean > −50 dB · captures readable on a phone,
-   nothing in the platform safe zones (top ~150 px, bottom ~260 px at 1080 wide).
-   Fix by editing the line's `caps`/`text` and re-rendering — segments are per-line, so only
-   that line's segment needs to change if you re-run (full re-run is still simplest).
-5. Deliver as §5. The classic `data/lines.json` + `data/words.json` are written too, so a Chrome
-   style can take over the same script later.
+1. Start from a style example (`new_video.sh inside-out <name>` for 2D; the long demo project
+   `examples/long-2d-moon-receding/` is the reference for chapter structure + space components).
+   Write `script.json` to the long word budget (chapters of ~20-30 s, a retention beat on a named
+   word at least every chapter, loop ending; `sources` listed).
+2. Budget + voice with EXACT word timings:
+   `SKILL/scripts/py SKILL/scripts/voice_exact.py <proj> --estimate-only --target-seconds 150`, then
+   `SKILL/scripts/py SKILL/scripts/voice_exact.py <proj> --min-seconds 130 --tts edge`
+   (writes `data/narration.wav`, `data/lines.json` with `exact_words`, `data/words.json`).
+3. Rewrite `src/shots.js` chapter by chapter: same hero/kit, new real-world components added to
+   `src/core/kit.js` in the flat look; layout with `X(f)/Y(f)/U()` and `capTopFrac()` so the one
+   shot list renders 9:16 AND 16:9; continuous motion on film time `t`; reveals on `Wd(...)` words;
+   sound cues per shot. Copy shapes from the demo project's shots.js/kit additions.
+4. In the project: `node tools/capture.mjs check` → `node tools/capture.mjs cues` →
+   `SKILL/scripts/py tools/mix.py .` → QA (§4 long checklist) →
+   `FPS=24 node tools/capture.mjs video renders/<name>-9x16.mp4` and, for 16:9,
+   `VID_W=1920 VID_H=1080 QS='&w=1920&h=1080' FPS=24 node tools/capture.mjs video renders/<name>-16x9.mp4`.
+   Check BOTH aspects (`check` + sheet/frames) before delivering either.
+5. QA long checklist: duration ≥ target in `data/lines.json`/ffprobe · `exact_words: true` ·
+   hero/objects readable in both aspects, nothing under the caption zone · mid-word frames show
+   the ACTIVE word yellow (karaoke) · `volumedetect` mean > −50 dB.
+6. Deliver as §5 (per aspect). To iterate on one shot: `capture.mjs frames review/f "t"` at the
+   word times from `data/words.json`, fix that shot, re-render the affected range
+   (`video out.mp4 <start> <end>`) or the full film.
 
 ## 4. QA: never show a frame you haven't looked at
 `node tools/capture.mjs sheet review/all.jpg 0.5 10` (a frame every 0.5 s, time-stamped) and read the whole sheet, then key
@@ -134,7 +156,7 @@ frames full size. For every frame ask:
   its cause.
 - **Does it match the narration at that moment?** The picture changes just before its line; reveals land on their word.
 - **Is anything colliding?** Moving things never cross labels, pills, the caption zone (y 1250-1550) or each other by accident.
-- **Captions:** 1-3 words, exactly one yellow word, spelled right, on the word being said, readable on a phone.
+- **Captions (karaoke):** the ACTIVE spoken word is yellow and pops on its exact word time; previous words white, upcoming dimmed. Chunk text comes from the spoken words themselves — spot-check mid-word frames (`words.json` times) in the delivered aspect.
 - **Style sheet:** only the palette, flat shapes, x-ray views in cyan, danger in red.
 - **Sound:** voice clear over the music; effects soft (no harsh ticks or beeps).
 Fix, re-render the sheet, re-check. Tell the user what you caught and fixed.

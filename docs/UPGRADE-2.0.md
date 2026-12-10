@@ -1,5 +1,15 @@
 # Upgrade v2.0 — what changed and why
 
+> **v3 CORRECTION (2026-12-10):** the v2 Pillow slideshow renderer described below was
+> rejected by the user ("don't make PPT slideshows") and has been **removed**.
+> v3 instead upgrades the ORIGINAL Inside Out 2D engine: variable stage
+> (9:16 1080x1920 + 16:9 1920x1080 from one shots.js), live karaoke subtitles
+> highlighting the active spoken word from exact TTS word timings
+> (`scripts/voice_exact.py`), and a 191.7 s animated demo film
+> (`examples/long-2d-moon-receding/`, GoFile in `docs/TEST-REPORT-v3.md`).
+> The audit/findings below remain valid history; the renderer section does not.
+
+
 Base: `ttyylngycsfg/faceless-shorts-skill` (the skill shipped as a zip in that
 repo: `faceless-shorts/SKILL.md` + scripts + six styles). This repo unpacks it,
 keeps every original file and path working, and adds long-form support.

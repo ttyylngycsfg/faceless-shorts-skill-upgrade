@@ -1,12 +1,13 @@
-# Faceless Shorts: a free Claude skill — now with 130 s+ long videos (v2)
+# Faceless Shorts: a free Claude skill — now with 130 s+ long videos (v3)
 
 Narrated faceless shorts (YouTube Shorts, TikTok, Reels) made 100% in code on your own computer: script, AI voice,
 word-synced captions, animation, sound effects and music, rendered to MP4. No AI video, no API keys, no credits.
 
-**v2 adds long-form:** narrated vertical videos of **130 seconds and up** (micro-documentaries / "long Shorts")
-via `scripts/long_video.py` — per-line voice with measured timing, a `--min-seconds` guard so a long video
-can never come out short, animated scenes with Lucide icons, and a word-budget estimator
-(~340 words for 130 s). No Chrome and no model download needed for the default voice.
+**v3 adds long-form:** animated films of **130 seconds and up** (191.7 s reference demo) in the
+original engines — same 2D hero/characters/themes, more chapters and real-world components —
+at **9:16 (1080×1920) and 16:9 (1920×1080)** from one shot list, with **live karaoke subtitles**
+highlighting the active spoken word from exact TTS word timings (`scripts/voice_exact.py`),
+a `--min-seconds` guard, and a word-budget estimator (~340 words for 130 s).
 
 **→ Start here: [`QUICKSTART.md`](QUICKSTART.md)** (60-second path, word budgets, troubleshooting).
 
@@ -17,19 +18,20 @@ can never come out short, animated scenes with Lucide icons, and a word-budget e
 4. **Stick Story**: stick-figure survival steps. Example: *What if the power went out for 3 days?*
 5. **Paper Atlas**: history in cut paper and maps. Example: *How one bakery burned down London*.
 6. **Tall Tale 3D**: funny true stories, flat 2D cartoon people in a sunny 3D world. Example: *The girl who was mailed to grandma*.
-7. **Long-form renderer** (v2, no Chrome): 130 s+ narrated explainers with per-line segments that cannot drift out of sync. Example: *The Moon is slowly leaving us* (`examples/long-moon-receding/`).
+7. **Inside Out Long** (v3): the flat 2D engine at length — animated hero, Earth/Moon/telescopes/lasers/tides/eclipses, karaoke subtitles. Example: *The Moon is slowly leaving us* (`examples/long-2d-moon-receding/`, 191.7 s).
 
 **How it works**
-script.json → voice (local Kokoro, or edge-tts/espeak for long videos) → word timings (Whisper locally, or
-measured line/word boundaries) → shots drawn in code, each cut and caption placed on its word → procedural
-sound + music → headless Chrome (classic styles) or Pillow+ffmpeg segments (long renderer) → MP4.
+script.json → voice (local Kokoro/Whisper for classic Shorts, or `voice_exact.py` TTS word boundaries
+for exact karaoke timings) → shots drawn in code (the same Canvas2D hero/kit, chaptered longer),
+each cut and reveal placed on its word, subtitles highlighting the word being spoken → procedural
+sound + music → headless Chrome capture → MP4 (9:16 and/or 16:9).
 The agent checks a contact sheet of the whole video before you ever see it.
 Optional: when you ask, Claude uploads the finished video to your YouTube channel through Zapier (it confirms
 title, visibility and category first), or shares it via GoFile when token env vars are set.
 
-**Needs:** Claude Code (or Claude with a linked computer), Node.js 22+, ffmpeg, Google Chrome (classic styles
-only), Python 3.10+, ~1 GB for the classic voice and Whisper models. Long videos need only ffmpeg + Python
-(`pip install pillow edge-tts`). Claude installs what's missing.
+**Needs:** Claude Code (or Claude with a linked computer), Node.js 22+, ffmpeg, Google Chrome, Python 3.10+,
+~1 GB for the classic voice and Whisper models (the exact-timing long path uses edge-tts, free, no key).
+Claude installs what's missing.
 
 **Windows:** run the scripts in Git Bash (installed with Git for Windows; Claude Code uses it already).
 
@@ -40,9 +42,10 @@ Start a new session and ask:
 "Make a 2-minute long faceless video about why the Moon drifts away."
 
 **Layout:** `QUICKSTART.md` (start here) · `SKILL.md` (what Claude follows) · `scripts/` (setup, selftest, selftest_long,
-new_video, voice, words, estimate, long_video) · `styles/<style>/` (`style-sheet.png`, `STYLE.md`, `example/` =
-a complete project that renders as-is) · `examples/long-moon-receding/` (reference 130 s+ project).
+new_video, voice, voice_exact, words, estimate) · `styles/<style>/` (`style-sheet.png`, `STYLE.md`, `example/` =
+a complete project that renders as-is; Inside Out engine is aspect-variable + karaoke) ·
+`examples/long-2d-moon-receding/` (reference 130 s+ animated project, both aspects).
 
 **Licenses:** the code, stories, drawings and sound are original and free to use in your videos. Inter font: SIL Open Font
 License 1.1. Installed on first use: Kokoro-82M (Apache-2.0) via kokoro-onnx (MIT), faster-whisper + Whisper small.en (MIT),
-numpy, scipy; long renderer: Pillow, edge-tts (optional, free), espeak-ng (optional, offline).
+numpy, scipy; exact-timing voice: edge-tts (free, no key), espeak-ng (optional, offline).

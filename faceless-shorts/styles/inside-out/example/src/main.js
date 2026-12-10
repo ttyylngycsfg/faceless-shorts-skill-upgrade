@@ -1,11 +1,16 @@
 // Boot: fonts → script + timing → captions → shots. Then draw(t) renders film time t (pure function of t).
 // window.OP is the API tools/capture.mjs drives: ready, bootError, duration(), draw(t), frame(t, q), cues(), shots().
-import { W, H, setCtx, ctx, clamp, eo, eio } from './core/lib.js';
+import { W, H, setSize, setCtx, ctx, clamp, eo, eio } from './core/lib.js';
 import { T, loadTiming } from './core/timing.js';
 import { buildCaptions, drawCaption, captionList } from './core/captions.js';
 import { buildShots } from './shots.js';
 
+// Stage size: ?w=1920&h=1080 for 16:9, default 1080x1920 (9:16). tools/capture.mjs passes QS/VID_W/VID_H.
+const _q = new URLSearchParams(location.search);
+const _w = +_q.get('w') || 1080, _h = +_q.get('h') || 1920;
+if (_w !== W || _h !== H) { setSize(_w, _h); }
 const cv = document.getElementById('cv');
+if (cv.width !== _w || cv.height !== _h) { cv.width = _w; cv.height = _h; }
 setCtx(cv.getContext('2d'));
 const OP = (window.OP = { ready: false });
 
@@ -18,7 +23,7 @@ function draw(t) {
   // camera: punch-in on the cut + a slow push across the shot ("camera always moving")
   const punch = 1 + 0.13 * (1 - eo(clamp(lt / 0.32)));
   const drift = 1 + (sh.zoom ?? 0.06) * eio(clamp(lt / d));
-  const [cx, cy] = sh.cam || [540, 900];
+  const [cx, cy] = sh.cam || [W / 2, H * 0.469];   // 540,900 at 1080x1920
   ctx.save(); ctx.translate(cx, cy); ctx.scale(punch * drift, punch * drift); ctx.translate(-cx, -cy);
   sh.draw(lt, d, t);
   ctx.restore();
@@ -43,7 +48,9 @@ function draw(t) {
     OP.draw = draw;
     OP.frame = (t, q = 0.92) => { draw(t); return cv.toDataURL('image/jpeg', q); };
     OP.shots = () => shots.map((s, i) => ({ id: s.id, at: +s.at.toFixed(3), end: +(i < shots.length - 1 ? shots[i + 1].at : T.dur).toFixed(3), note: s.note || '' }));
-    OP.captions = () => captionList().map((c) => ({ s: +c.s.toFixed(3), e: +c.e.toFixed(3), text: c.words.map((w) => (w.hi ? '*' : '') + w.txt).join(' ') }));
+    OP.captions = () => captionList().map((c) => ({ s: +c.s.toFixed(3), e: +c.e.toFixed(3), text: c.words.map((w) => w.txt).join(' '), words: c.words.map((w) => ({ w: w.txt, s: +w.s.toFixed(3), e: +w.e.toFixed(3) })) }));
+    OP.activeWord = (t) => { const ws = T.words; const hit = ws.find((w) => t >= w.s && t < w.e); return hit ? { w: hit.w, line: hit.line, s: hit.s, e: hit.e } : null; };
+    OP.size = () => ({ w: cv.width, h: cv.height });
     OP.cues = () => cues.slice().sort((a, b) => a.t - b.t);
     OP.ready = true;
     // preview mode (not capture): play in real time, ?t=12.3 to hold a frame
