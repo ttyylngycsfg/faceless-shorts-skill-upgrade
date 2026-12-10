@@ -18,6 +18,10 @@ How "exact" is achieved (edge backend, default):
 espeak/estimate backends time words proportionally inside measured/estimated line durations
 and are reported as NOT exact — use them only for drafts/offline previews.
 
+Prefer the ORIGINAL local Kokoro voice (am_michael) with the same exactness? Use
+scripts/voice_kokoro_exact.py: the PyTorch Kokoro duration predictor's per-phoneme frame
+counts (pred_dur) give exact word times for the Kokoro voice — no Whisper re-estimation.
+
 Words budget: ~2.6 words/s incl. pauses -> 130 s ~= 340 words, 180 s ~= 470 words.
 No API key needed for any backend. Header of data/lines.json records backend + exactness.
 """

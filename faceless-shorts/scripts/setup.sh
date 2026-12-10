@@ -32,5 +32,8 @@ if [ -x "$PY" ]; then
   if "$PY" -c "from faster_whisper import WhisperModel; WhisperModel('small.en', device='cpu', compute_type='int8')" >/dev/null 2>&1; then say whisper "ok (small.en)"; else say whisper "model download FAILED (re-run setup.sh)"; ok=0; fi
 else say python-env "MISSING: install Python 3.10+ (python.org) or uv (docs.astral.sh/uv)"; ok=0; fi
 if "$PY" "$SKILL/scripts/voice_exact.py" "$SKILL/examples/long-2d-moon-receding" --estimate-only --target-seconds 130 >/dev/null 2>&1; then say long-video "ok (130s+ 2D pipeline ready)"; else say long-video "CHECK: $PY $SKILL/scripts/voice_exact.py --help"; ok=0; fi
+# OPTIONAL: exact karaoke timings with the original Kokoro voice (voice_kokoro_exact.py).
+# Heavy (torch), so never auto-installed and never fails setup.
+if "$PY" -c "import torch; from kokoro.model import KModel" >/dev/null 2>&1; then say kokoro-exact "ok (original Kokoro voice + exact timings)"; else say kokoro-exact "optional: $PY -m pip install torch transformers huggingface_hub loguru kokoro  (+ espeak-ng) for voice_kokoro_exact.py"; fi
 chmod +x "$SKILL"/scripts/*.sh "$SKILL"/scripts/py 2>/dev/null
 [ $ok = 1 ] && echo "All set" || { echo "Fix the MISSING items above, then run setup.sh again."; exit 1; }

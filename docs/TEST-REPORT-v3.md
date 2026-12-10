@@ -67,3 +67,38 @@ procedural bed/SFX) → `capture.mjs video` at `FPS=24`.
   new topics reuse them and add missing objects per-video in the same
   style (`docs/COMPONENT-INVENTORY.md`).
 - GoFile API note: `GET /getServer` 404s; use `GET /servers` (snippets updated).
+
+## Addendum (2026-12-10) — original Kokoro voice with exact timings
+
+Question: can the ORIGINAL repo voice (`am_michael`, local Kokoro) keep the
+karaoke active-word accuracy, instead of the edge-tts voice used above?
+
+Answer: yes — via the model's own duration predictor, not Whisper.
+`scripts/voice.py` (kokoro-onnx `create()`) returns only the waveform, so its
+`words.py` timings are Whisper estimates (~0.1-0.3 s error). The PyTorch
+`KModel(..., return_output=True)` returns `pred_dur`: the exact frame count
+(600 samples = 25 ms at 24 kHz) of every phoneme token, and the audio is
+generated from those counts. New `scripts/voice_kokoro_exact.py` maps them
+back to words (espeak-ng IPA; spaces are tokens too) and onset-snaps each
+sentence, writing the same `exact_words: true` outputs.
+
+Measured:
+- Empirical identity: `len(audio) == sum(pred_dur) * 600` exactly on test
+  sentences (89400 == 149*600; 139800 == 233*600).
+- Full demo script synthesized with `am_michael`: **190.04 s**, 466/466 words
+  exact (32/32 sentences), `--min-seconds 130` passed.
+- Cross-backend corroboration: within-line word-start agreement vs the
+  edge-tts timings — median diff 0.125 s (different pacing/prosody per
+  voice; each is exact for its own audio).
+- `capture.mjs check` CHECK OK; at Kokoro word instants (lasers 23.59 s,
+  slows 48.93 s, ring 123.25 s, going 188.29 s) the correct word is
+  highlighted in the rendered frames (yellow-pixel + OCR), and in the
+  encoded film (t=23.59 s: 12142 yellow px, OCR "BOUNCE LASERS OFF").
+- Full 9:16 Kokoro-voice film uploaded to the same GoFile folder:
+  `long-2d-moon-9x16-kokoro.mp4`, 190.040 s, 1080x1920, mean -18.6 dB,
+  MD5 `98b2e28cf6a6b4d5bc2c791c69a6282e` (matches local; copy in
+  `/artifacts/`). The shipped edge-voice films above are unchanged.
+
+Caveat: 25 ms/frame is the resolution of the ground truth itself (finer
+than one 24 fps video frame). Needs torch + kokoro + espeak-ng (optional
+in setup.sh; heavier than kokoro-onnx, weights ~330 MB once).

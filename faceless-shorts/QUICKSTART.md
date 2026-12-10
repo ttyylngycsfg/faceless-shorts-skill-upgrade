@@ -66,6 +66,14 @@ against your script (`data/lines.json` records `exact_words: true`; 466/466 word
 upcoming dimmed) — the text on screen is taken from the spoken words, so it cannot drift from the audio.
 (The classic Kokoro+Whisper path still works for Shorts; its timings are Whisper-estimated.)
 
+**Want the original local Kokoro voice (`am_michael`) with the same exact sync?** Use
+`scripts/voice_kokoro_exact.py` instead of `voice_exact.py`: the PyTorch Kokoro model's duration
+predictor exposes the exact per-phoneme frame counts the audio is generated from (25 ms/frame),
+so word times stay exact (`exact_words: true`) with the original voice — no Whisper estimation.
+Needs torch + the `kokoro` package + espeak-ng (`pip install torch transformers huggingface_hub
+loguru kokoro`; weights ~330 MB download once). Everything else (check → cues → mix → render)
+is unchanged.
+
 ## Make your own long 2D video (Inside Out)
 
 1. `bash scripts/new_video.sh inside-out my-long-video` (or copy `examples/long-2d-moon-receding/`).
@@ -108,7 +116,8 @@ curl -F "file=@<file>.mp4" -F "folderId=$GOFILE_FOLDER_ID" -H "Authorization: Be
 | `Chrome not found` | install Google Chrome/Chromium, or set `CHROME=/path/to/chrome` |
 | `word "x" not found in line N` | a `Wd()` trigger word isn't in that script line — fix the trigger or the line |
 | edge-tts SSL error behind a proxy | honoured automatically via `SSL_CERT_FILE`; else `--tts espeak`/`estimate` (not exact) |
-| captions look estimated, not exact | you used Whisper/`estimate.py` timings — re-run `voice_exact.py --tts edge` and check `exact_words: true` |
+| captions look estimated, not exact | you used Whisper/`estimate.py` timings — re-run `voice_exact.py --tts edge` (or `voice_kokoro_exact.py` for the local Kokoro voice) and check `exact_words: true` |
+| `voice_kokoro_exact` import error | install `torch transformers huggingface_hub loguru kokoro` in the venv + `espeak-ng` on PATH (or use `voice_exact.py --tts edge`) |
 | 16:9 framing off | your shots used absolute 1080×1920 pixels — switch to `X(f)/Y(f)/U()` + `cam: [X(0.5), Y(0.42)]` |
 | long render slow | `FPS=24` (default capture is 30); 3D styles: `SOFTWARE_GL=1` per SKILL.md |
 | Windows | run `.sh` in Git Bash; Python via `py -3` |

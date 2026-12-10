@@ -55,6 +55,12 @@ Pillow slideshow experiment was removed in v3 for exactly that reason; never del
   sequence-validated against the script; `data/lines.json` header records `exact_words: true`).
   Whisper re-timing (`words.py`) is approximate by comparison — for karaoke delivery use
   `voice_exact.py`, and verify with `capture.mjs check` caption listing + spot frames mid-word.
+  **Prefer the ORIGINAL Kokoro voice (`am_michael` etc.)?** Use `scripts/voice_kokoro_exact.py`
+  instead: the PyTorch Kokoro model's duration predictor returns exact per-phoneme frame counts
+  (`pred_dur`, 25 ms/frame; the audio is generated from them), which map back to exact word
+  times — same `exact_words: true` guarantee, local voice, no Whisper estimation. (The classic
+  `voice.py` kokoro-onnx path can't do this — `create()` hides the durations, forcing Whisper.)
+  Needs torch + `kokoro` + espeak-ng (optional in `setup.sh`; see §3b).
 - **Budget by words.** ~2.6 spoken words/second including pauses: 130 s ≈ 340 words / ~31 lines,
   180 s ≈ 470 words. `voice_exact.py --estimate-only --target-seconds N` before writing;
   `--min-seconds 130` fails synthesis if the measured narration is short.
@@ -139,6 +145,10 @@ reliable source (list them in `script.json` "sources"). Health topics: accurate,
    `SKILL/scripts/py SKILL/scripts/voice_exact.py <proj> --estimate-only --target-seconds 150`, then
    `SKILL/scripts/py SKILL/scripts/voice_exact.py <proj> --min-seconds 130 --tts edge`
    (writes `data/narration.wav`, `data/lines.json` with `exact_words`, `data/words.json`).
+   For the original local Kokoro voice with the same exactness, substitute
+   `SKILL/scripts/py SKILL/scripts/voice_kokoro_exact.py <proj> --min-seconds 130`
+   (voice/speed come from `script.json`; exact per-phoneme `pred_dur` frames → word times;
+   needs torch + kokoro + espeak-ng, weights auto-download once).
 3. Rewrite `src/shots.js` chapter by chapter: same hero/kit, new real-world components added to
    `src/core/kit.js` in the flat look; layout with `X(f)/Y(f)/U()` and `capTopFrac()` so the one
    shot list renders 9:16 AND 16:9; continuous motion on film time `t`; reveals on `Wd(...)` words;
