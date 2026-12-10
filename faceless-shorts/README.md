@@ -27,7 +27,8 @@ each cut and reveal placed on its word, subtitles highlighting the word being sp
 sound + music → headless Chrome capture → MP4 (9:16 and/or 16:9).
 The agent checks a contact sheet of the whole video before you ever see it.
 Optional: when you ask, Claude uploads the finished video to your YouTube channel through Zapier (it confirms
-title, visibility and category first), or shares it via GoFile when token env vars are set.
+title, visibility and category first), or shares it via GoFile when you ask and token env vars are set —
+GoFile is completely optional; the skill never requires it (or any account) to make or deliver a video.
 
 **Needs:** Claude Code (or Claude with a linked computer), Node.js 22+, ffmpeg, Google Chrome, Python 3.10+,
 ~1 GB for the classic voice and Whisper models (the exact-timing long path uses edge-tts, free, no key).

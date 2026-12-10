@@ -19,4 +19,5 @@ VID_W=1920 VID_H=1080 QS='&w=1920&h=1080' FPS=24 node tools/capture.mjs video re
 
 Verified (see `docs/TEST-REPORT-v3.md`): full 191.708 s films at BOTH 1080×1920 and 1920×1080,
 subtitle highlight present at sampled spoken words in both aspects, motion in every chapter.
-Video files are git-ignored; the shared copies are on GoFile (link in the test report).
+Video files are git-ignored; optional share copies of this demo were uploaded to GoFile (link in the test
+report) — the project and skill themselves need no GoFile account or token.

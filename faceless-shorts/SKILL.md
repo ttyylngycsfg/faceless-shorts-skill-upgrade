@@ -184,6 +184,12 @@ Open the MP4 for the user. Also give: a share copy if > 35 MB (`ffmpeg -i in.mp4
 For own-recording mode, also give them the script with each line's timing to read against. Offer one round of precise changes
 and re-render only what changed.
 
+**Sharing uploads are completely optional.** Default delivery is the local MP4 path — never require any
+host/account/token to deliver a video. GoFile specifically: only upload when the user asks AND both
+`GOFILE_API_TOKEN` + `GOFILE_FOLDER_ID` are set, via `SKILL/scripts/upload_gofile.sh renders/<name>.mp4`
+(it cleanly skips with exit 0 when unconfigured, and a failed upload never affects the local files).
+Never print the token.
+
 ## 5b. Publish to YouTube via Zapier (only when the user asks to upload)
 All calls are Code Mode tools: run them inside `execute` as `tools.zapier.*` (do not call them as normal tools). Validated once in a real upload; the values below are exact.
 
@@ -195,9 +201,11 @@ All calls are Code Mode tools: run them inside `execute` as `tools.zapier.*` (do
    - a. **litterbox** (1 h to 72 h expiry, up to 1 GB): `curl -F "reqtype=fileupload" -F "time=1h" -F "fileToUpload=@renders/<name>.mp4" https://litterbox.catbox.moe/resources/internals/api.php` → returns the direct URL as plain text.
    - b. **uguu.se** (about 3 h expiry, good for shorts under 35 MB): `curl -F "files[]=@renders/<name>.mp4" https://uguu.se/upload` → returns JSON; use `files[0].url` (the `d.uguu.se/...` link).
    - c. **catbox** (permanent, no expiry): same call as (a) without `-F "time=1h"`. Public forever, so only with the user's OK.
-   - **gofile.io (v2 addition):** works when the environment provides `GOFILE_API_TOKEN` + `GOFILE_FOLDER_ID`
-     (the unauthenticated route is what failed in 2026-11-03 testing). `SRV=$(curl -s https://api.gofile.io/servers | python3 -c "import sys,json;print(json.load(sys.stdin)['data']['servers'][0]['name'])")` then (the older `/getServer` endpoint now 404s)
-     `curl -F "file=@renders/<name>.mp4" -F "folderId=$GOFILE_FOLDER_ID" -H "Authorization: Bearer $GOFILE_API_TOKEN" "https://$SRV.gofile.io/contents/uploadfile"` → `data.downloadPage` is the share link (verify it serves the file before quoting it). Never print the token.
+   - **gofile.io (OPTIONAL — one choice among these hosts, never required):** runs only when the environment
+     provides `GOFILE_API_TOKEN` + `GOFILE_FOLDER_ID` (the unauthenticated route failed in 2026-11-03 testing):
+     `SKILL/scripts/upload_gofile.sh renders/<name>.mp4` (discovers the server via `/servers` — `/getServer`
+     now 404s — uploads, prints the `downloadPage` link; unset env = clean skip). Verify it serves the file
+     before quoting it. Never print the token. Without GoFile configured, just use litterbox/uguu above.
    - Skip these (verified broken 2026-11-03, don't waste retries): 0x0.st (uploads disabled), tmpfiles.org (link is a viewer page, not the raw file), file.io (curl API redirects to its web app), bashupload.com, temp.sh (dead).
    - **Always verify** the URL before using it: `curl -sSI <url>` must return 200/206 with a video content-type. Never trust a host's JSON without checking.
    - Tell the user this puts their video on a public temp host that expires by itself.

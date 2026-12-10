@@ -6,7 +6,8 @@ This supersedes the v2 Pillow-slideshow test (`TEST-REPORT-v2.md`, removed):
 the user rejected slideshow renders; v3 is the original Inside Out 2D engine
 at length — same hero, palette, kit — with more chapters and components.
 
-## Demo videos (GoFile folder, token from env — never recorded here)
+## Demo videos (optional GoFile share copies, token from env — never recorded here;
+the skill/repo itself does not require GoFile in any way)
 
 - **9:16 full film (191.7 s):** https://gofile.io/d/1XV9oGQR → `long-2d-moon-9x16.mp4`
   MD5 `c9569273d87370a3c40f3115833afb43` (matches local file)
@@ -66,7 +67,8 @@ procedural bed/SFX) → `capture.mjs video` at `FPS=24`.
 - Object library: ~136 drawable components ship across the six styles;
   new topics reuse them and add missing objects per-video in the same
   style (`docs/COMPONENT-INVENTORY.md`).
-- GoFile API note: `GET /getServer` 404s; use `GET /servers` (snippets updated).
+- GoFile API note: `GET /getServer` 404s; use `GET /servers`. Uploads go through the
+  optional guarded helper `scripts/upload_gofile.sh` (clean skip when the env vars are unset).
 
 ## Addendum (2026-12-10) — original Kokoro voice with exact timings
 

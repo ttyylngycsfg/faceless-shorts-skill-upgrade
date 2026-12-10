@@ -39,24 +39,11 @@ faceless-shorts/
   examples/long-2d-moon-receding/ reference 130 s+ animated project (39 shots, both aspects)
 ```
 
-Rendered videos/audio are **never committed** (`.gitignore`); share renders by link.
-The v3 demo films (191.7 s animated 2D, full-length in both 1080×1920 and 1920×1080) are in the GoFile folder
+Rendered videos/audio are **never committed** (`.gitignore`) — renders stay local unless you share them
+yourself. Sharing via GoFile is **completely optional** (no account or token needed for anything else;
+see `faceless-shorts/QUICKSTART.md`). Optional share copies of this fork's v3 demo films
+(191.7 s animated 2D, full-length in both 1080×1920 and 1920×1080) are in a GoFile folder:
 **https://gofile.io/d/1XV9oGQR** — full measured verification in [`docs/TEST-REPORT-v3.md`](docs/TEST-REPORT-v3.md); object/component library (~136 drawable) inventoried in [`docs/COMPONENT-INVENTORY.md`](docs/COMPONENT-INVENTORY.md).
-
-## Skills used for this upgrade
-
-```bash
-npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max
-npx skills add https://github.com/better-auth/better-icons --skill better-icons
-npx skills add https://github.com/heygen-com/hyperframes --skill hyperframes
-# ("hyperframes-animation" is not a skill name in that repo — it's "hyperframes".)
-```
-
-- **ui-ux-pro-max** → contrast/safe-zone discipline for captions and layouts in both aspects
-  (≥4.5:1 type, platform safe zones clear) — applied inside the original palette, not as a new look.
-- **better-icons** → per-scene Lucide SVG icons in long-video slides (never emoji).
-- **hyperframes** → deterministic timeline rules (every frame a pure function of
-  time; no unseeded randomness) applied to the ffmpeg zoom/fade animation.
 
 Details, the v1 audit, and what deliberately did **not** change: [`docs/UPGRADE-2.0.md`](docs/UPGRADE-2.0.md).
 Original skill licenses: see `faceless-shorts/README.md`.

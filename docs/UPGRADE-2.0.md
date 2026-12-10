@@ -6,7 +6,7 @@
 > (9:16 1080x1920 + 16:9 1920x1080 from one shots.js), live karaoke subtitles
 > highlighting the active spoken word from exact TTS word timings
 > (`scripts/voice_exact.py`), and a 191.7 s animated demo film
-> (`examples/long-2d-moon-receding/`, GoFile in `docs/TEST-REPORT-v3.md`).
+> (`examples/long-2d-moon-receding/`; optional GoFile share copies linked in `docs/TEST-REPORT-v3.md`).
 > The audit/findings below remain valid history; the renderer section does not.
 
 
@@ -46,40 +46,9 @@ Unchanged on purpose: the six styles, their examples, `voice.py`/`words.py`/
 (`text`/`caps`/`gap`), and the classic `data/lines.json`+`words.json` outputs
 (the long renderer writes those too, so scripts are interchangeable).
 
-## Skills used in this upgrade
-
-Installed with the `skills` CLI (see `skills-lock.json`; the `.agents/` copies
-are git-ignored and re-installable):
-
-```bash
-npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max
-npx skills add https://github.com/better-auth/better-icons --skill better-icons
-npx skills add https://github.com/heygen-com/hyperframes --skill hyperframes
-# NOTE: the requested name "hyperframes-animation" does not exist in that repo;
-# the animation skill there is named "hyperframes" (installed as such).
-```
-
-How each one shaped the upgrade:
-
-- **ui-ux-pro-max** — design-system query (`entertainment video social vertical`)
-  returned *Vibrant & Block-based*: rose `#E11D48` / blue `#2563EB`, bold large
-  type, geometric blocks. The long renderer adopts those tokens in a dark-mode
-  video adaptation (deep navy ground, ≥4.5:1 white type, platform safe zones
-  clear, one key message per card/line).
-- **better-icons** — Lucide glyphs are fetched per scene by keyword
-  (`better-icons get lucide:moon-star …` / Iconify API) and rasterised with
-  cairosvg into the slides; without a rasteriser the renderer draws a
-  deterministic geometric glyph instead. SVG icons, never emoji.
-- **hyperframes** (requested as `hyperframes-animation`) — its render contract
-  is applied in ffmpeg terms: a scene/line timeline where every frame is a
-  pure function of time (seeded palettes, zoom = f(on/frames), progress =
-  f(start/total)), no unseeded randomness, no timers — the same determinism
-  that makes HyperFrames HTML renders reproducible, kept when rendering via
-  Pillow+ffmpeg instead of a browser.
-
 ## Verified result (see TEST-REPORT in the commit/PR description)
 
 `examples/long-moon-receding` rendered end-to-end and measured with ffprobe:
 ≥130 s (actual ≈194 s with the edge voice), 1080×1920, h264 + AAC, healthy
-audio levels. The MP4 itself is **not** in git (`.gitignore`); it is shared by
-link (GoFile, token from the environment — never committed).
+audio levels. The MP4 itself is **not** in git (`.gitignore`); optional share copies were
+uploaded (GoFile, token from the environment — never committed); the skill itself needs no GoFile.

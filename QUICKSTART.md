@@ -100,12 +100,12 @@ ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -show_e
 ffmpeg -v info -i <file>.mp4 -af volumedetect -vn -f null - 2>&1 | grep mean_volume
 ```
 
-GoFile (when `GOFILE_API_TOKEN` + `GOFILE_FOLDER_ID` are in your environment):
+Sharing via GoFile is **completely optional** — nothing above needs a GoFile account or token, and your
+renders are fully usable locally without it. Only if you want a GoFile share link, set
+`GOFILE_API_TOKEN` + `GOFILE_FOLDER_ID` in your environment and run the guarded helper:
 
 ```bash
-SRV=$(curl -s https://api.gofile.io/servers | python3 -c "import sys,json;print(json.load(sys.stdin)['data']['servers'][0]['name'])")
-curl -F "file=@<file>.mp4" -F "folderId=$GOFILE_FOLDER_ID" -H "Authorization: Bearer $GOFILE_API_TOKEN" \
-  "https://$SRV.gofile.io/contents/uploadfile"     # data.downloadPage is your link
+bash scripts/upload_gofile.sh <file>.mp4    # prints the share link; skips cleanly (exit 0) when unconfigured
 ```
 
 ## Troubleshooting
