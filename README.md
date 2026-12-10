@@ -40,8 +40,8 @@ faceless-shorts/
 ```
 
 Rendered videos/audio are **never committed** (`.gitignore`); share renders by link.
-The v3 demo film (191.7 s animated 2D, 1080×1920, + a 16:9 excerpt) is in the GoFile folder
-**https://gofile.io/d/1XV9oGQR** — full measured verification in [`docs/TEST-REPORT-v3.md`](docs/TEST-REPORT-v3.md).
+The v3 demo films (191.7 s animated 2D, full-length in both 1080×1920 and 1920×1080) are in the GoFile folder
+**https://gofile.io/d/1XV9oGQR** — full measured verification in [`docs/TEST-REPORT-v3.md`](docs/TEST-REPORT-v3.md); object/component library (~136 drawable) inventoried in [`docs/COMPONENT-INVENTORY.md`](docs/COMPONENT-INVENTORY.md).
 
 ## Skills used for this upgrade
 

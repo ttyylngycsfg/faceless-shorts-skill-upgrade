@@ -36,6 +36,13 @@ Pillow slideshow experiment was removed in v3 for exactly that reason; never del
   variable stage size, karaoke captions, space/earth kit components) — demo:
   `examples/long-2d-moon-receding/` (39 shots, the original hero `K.man`, flat palette, procedural
   music/SFX). 3D styles can also be chaptered longer; expect long software-GL renders (see §3D).
+- **Object library: reuse first, then extend.** The six styles ship ~136 drawable components
+  (heroes, sets, props, graphics; full audited list in `docs/COMPONENT-INVENTORY.md` at repo
+  root). Reuse what fits the topic; write any missing real-world objects as new functions in
+  that style's `src/core/kit.js` (flat palette, seeded, pure functions of time — the way the
+  demo's Earth/Moon/laser components were added), and compose them in `shots.js`. The library
+  is a starting zoo, not a closed asset pack (3D styles: build new forms from the 12 SDF
+  primitives in `sdf.js`).
 - **Aspects: 9:16 (1080×1920) and 16:9 (1920×1080).** Inside Out v3 is aspect-parameterized:
   `lib.js` `setSize/W/H/U()/X()/Y()/capTopFrac()`, `?w=&h=` page params, `VID_W/VID_H` +
   `QS='&w=..&h=..'` in `tools/capture.mjs`. New shots MUST lay out with `X(f)/Y(f)/U()` fractions
