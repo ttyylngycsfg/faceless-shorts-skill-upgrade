@@ -1,4 +1,4 @@
-# Rendered media — never commit videos/audio (share via GoFile/host links instead)
+# Rendered media — never commit videos/audio (keep local, or share via your own host)
 *.mp4
 *.mov
 *.mkv
@@ -12,7 +12,14 @@
 **/segments/
 *.part
 
-# Installed third-party skills (reinstall with the commands in README.md; skills-lock.json records them)
+# Secrets — never commit credentials (API tokens/keys live in env vars only, never in files)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Installed third-party skills / agent-local files
 .agents/
 
 # Python / OS noise
