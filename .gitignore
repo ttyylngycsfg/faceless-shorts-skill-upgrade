@@ -1,0 +1,23 @@
+# Rendered media — never commit videos/audio (share via GoFile/host links instead)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+**/renders/
+**/review/
+**/work-long/
+**/segments/
+*.part
+
+# Installed third-party skills (reinstall with the commands in README.md; skills-lock.json records them)
+.agents/
+
+# Python / OS noise
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+venv/
