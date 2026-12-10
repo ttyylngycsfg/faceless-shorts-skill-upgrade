@@ -30,7 +30,7 @@ Example to study and copy: `example/` = **WHAT IF YOU SWALLOW GUM?** (30 s, 11 s
   matter-of-fact. Numbers spelled as said.
 
 ## 3. Captions — v3 karaoke (live word highlight)
-Every word in `data/words.json` carries its spoken `s/e`; captions.js chunks the SPOKEN words and highlights the active word yellow (pop + underline) exactly while it is spoken — past words white, upcoming dimmed. Generate timings with `scripts/voice_exact.py` (TTS word boundaries, onset-aligned; header `exact_words: true`) for exact sync; Whisper/`estimate.py` timings also work but are approximate. `caps`/`*` authoring below is the legacy chunk style, superseded by karaoke timing (chunks now come from the spoken words).
+Every word in `data/words.json` carries its spoken `s/e`; captions.js chunks the SPOKEN words and highlights the active word yellow (pop + underline) exactly while it is spoken — past words white, upcoming dimmed. Generate timings with `scripts/voice_kokoro_exact.py` (the original Kokoro voice, exact `pred_dur` phoneme frames, onset-aligned; header `exact_words: true`) for exact sync; Whisper/`estimate.py` timings also work but are approximate. `caps`/`*` authoring below is the legacy chunk style, superseded by karaoke timing (chunks now come from the spoken words).
 
 Legacy format: `script.json` line: `{ "text": "Stuck for seven years? Total myth.", "caps": "STUCK 7 *YEARS? | TOTAL *MYTH" }`
 - `|` splits the line into caption chunks; `*` marks the ONE yellow word of each chunk. 1-3 words per chunk.

@@ -1,242 +1,242 @@
 {
- "duration": 191.708,
- "voice": "edge:en-US-ChristopherNeural",
+ "duration": 190.04,
+ "voice": "kokoro:am_michael",
  "speed": 1.0,
  "exact_words": true,
  "lines": [
   {
    "i": 0,
    "text": "What happens if the Moon slowly drifts away from Earth?",
-   "start": 0.65,
-   "end": 3.463
+   "start": 0.48,
+   "end": 3.555
   },
   {
    "i": 1,
    "text": "It sounds like science fiction, but it is already happening right now.",
-   "start": 4.792,
-   "end": 8.529
+   "start": 4.155,
+   "end": 8.58
   },
   {
    "i": 2,
    "text": "Every single year, the Moon creeps about four centimetres farther away.",
-   "start": 9.846,
-   "end": 13.921
+   "start": 9.11,
+   "end": 12.635
   },
   {
    "i": 3,
    "text": "That is roughly the speed your fingernails grow.",
-   "start": 15.266,
-   "end": 17.691
+   "start": 13.32,
+   "end": 15.895
   },
   {
    "i": 4,
    "text": "Apollo astronauts left mirrors on the Moon back in nineteen sixty-nine,",
-   "start": 18.994,
-   "end": 22.769
+   "start": 16.685,
+   "end": 21.46
   },
   {
    "i": 5,
    "text": "so scientists can bounce lasers off them and measure the distance almost exactly.",
-   "start": 23.094,
-   "end": 27.431
+   "start": 21.56,
+   "end": 27.61
   },
   {
    "i": 6,
    "text": "Here is the part nobody expects: the Moon is stealing our day.",
-   "start": 28.792,
-   "end": 32.38
+   "start": 28.07,
+   "end": 32.17
   },
   {
    "i": 7,
    "text": "Its gravity pulls on Earth's oceans and raises two huge bulges of water.",
-   "start": 33.662,
-   "end": 37.962
+   "start": 32.71,
+   "end": 37.935
   },
   {
    "i": 8,
    "text": "As Earth spins, it drags those tidal bulges ahead of the Moon.",
-   "start": 39.302,
-   "end": 43.127
+   "start": 38.505,
+   "end": 43.205
   },
   {
    "i": 9,
    "text": "Their gravity then pulls the Moon forward, and pulls Earth backward.",
-   "start": 44.472,
-   "end": 48.31
+   "start": 43.71,
+   "end": 47.835
   },
   {
    "i": 10,
    "text": "Friction slows our spin a tiny bit, while the Moon gains speed and moves outward.",
-   "start": 49.672,
-   "end": 54.372
+   "start": 48.35,
+   "end": 53.55
   },
   {
    "i": 11,
    "text": "So every year, our days get a fraction longer, and the Moon's orbit grows.",
-   "start": 55.616,
-   "end": 60.179
+   "start": 54.145,
+   "end": 58.92
   },
   {
    "i": 12,
    "text": "Fossils prove this has been going on for a very long time.",
-   "start": 61.59,
-   "end": 64.703
+   "start": 59.445,
+   "end": 63.795
   },
   {
    "i": 13,
    "text": "Coral polyps lay down daily growth bands, and scientists can count the days in a year.",
-   "start": 65.93,
-   "end": 71.043
+   "start": 64.33,
+   "end": 69.98
   },
   {
    "i": 14,
    "text": "Almost four hundred million years ago, a year had about four hundred days.",
-   "start": 72.386,
-   "end": 76.511
+   "start": 70.635,
+   "end": 75.585
   },
   {
    "i": 15,
    "text": "Back then a day was only about twenty-two hours long,",
-   "start": 77.834,
-   "end": 80.784
+   "start": 76.095,
+   "end": 79.87
   },
   {
    "i": 16,
    "text": "and the Moon hung much larger in the sky, because it was much closer.",
-   "start": 81.071,
-   "end": 84.784
+   "start": 79.97,
+   "end": 84.87
   },
   {
    "i": 17,
    "text": "Imagine tides when the Moon was half its current distance.",
-   "start": 86.084,
-   "end": 89.171
+   "start": 85.42,
+   "end": 88.895
   },
   {
    "i": 18,
    "text": "Gravity falls off fast, so those tides could have been roughly eight times stronger.",
-   "start": 90.5,
-   "end": 95.075
+   "start": 89.43,
+   "end": 94.78
   },
   {
    "i": 19,
    "text": "Nights were brighter, eclipses were far more dramatic,",
-   "start": 96.394,
-   "end": 99.356
+   "start": 95.365,
+   "end": 98.39
   },
   {
    "i": 20,
    "text": "and coastlines were being rearranged by water every single day.",
-   "start": 99.581,
-   "end": 102.931
+   "start": 98.44,
+   "end": 103.19
   },
   {
    "i": 21,
    "text": "But drift too far the other way in your imagination, and something sad happens.",
-   "start": 104.246,
-   "end": 108.871
+   "start": 103.85,
+   "end": 108.875
   },
   {
    "i": 22,
    "text": "In roughly six hundred million years, the Moon will look too small in the sky",
-   "start": 110.188,
-   "end": 114.4
+   "start": 109.42,
+   "end": 114.545
   },
   {
    "i": 23,
    "text": "to completely cover the Sun during a solar eclipse.",
-   "start": 114.413,
-   "end": 117.238
+   "start": 114.67,
+   "end": 118.52
   },
   {
    "i": 24,
    "text": "The perfect corona, that fiery crown seen today, will become a ring.",
-   "start": 118.574,
-   "end": 122.724
+   "start": 119.07,
+   "end": 123.62
   },
   {
    "i": 25,
    "text": "Total solar eclipses, as we know them, will simply stop.",
-   "start": 124.006,
-   "end": 127.743
+   "start": 124.18,
+   "end": 127.905
   },
   {
    "i": 26,
    "text": "And the drift does not stop there, because the same physics keeps running.",
-   "start": 129.08,
-   "end": 133.042
+   "start": 128.47,
+   "end": 132.895
   },
   {
    "i": 27,
    "text": "The day keeps lengthening, and the month keeps lengthening with it.",
-   "start": 134.374,
-   "end": 137.711
+   "start": 133.42,
+   "end": 137.17
   },
   {
    "i": 28,
    "text": "A very long time from now, Earth and Moon could become tidally locked,",
-   "start": 139.024,
-   "end": 143.024
+   "start": 137.71,
+   "end": 142.11
   },
   {
    "i": 29,
    "text": "each forever showing the same face to the other, turning once per month.",
-   "start": 143.274,
-   "end": 147.024
+   "start": 142.185,
+   "end": 146.56
   },
   {
    "i": 30,
    "text": "The Sun will not allow that far future, though.",
-   "start": 148.38,
-   "end": 150.942
+   "start": 147.1,
+   "end": 149.825
   },
   {
    "i": 31,
    "text": "Long before then, in about five billion years, our Sun becomes a red giant,",
-   "start": 152.272,
-   "end": 157.159
+   "start": 150.41,
+   "end": 155.26
   },
   {
    "i": 32,
    "text": "and Earth, and very likely the Moon itself, are swallowed or scorched beyond recognition.",
-   "start": 157.384,
-   "end": 162.672
+   "start": 155.31,
+   "end": 161.56
   },
   {
    "i": 33,
    "text": "So the Moon is not leaving tomorrow, but on cosmic timescales, it really is leaving.",
-   "start": 164.008,
-   "end": 169.045
+   "start": 162.11,
+   "end": 167.71
   },
   {
    "i": 34,
    "text": "Four centimetres a year sounds like nothing.",
-   "start": 170.368,
-   "end": 172.655
+   "start": 168.18,
+   "end": 171.105
   },
   {
    "i": 35,
    "text": "Multiply it by a billion years, and it is the difference between a perfect eclipse and none at all.",
-   "start": 173.962,
-   "end": 179.087
+   "start": 171.66,
+   "end": 178.31
   },
   {
    "i": 36,
    "text": "When you look up tonight, remember: the Moon you see is already farther away",
-   "start": 180.408,
-   "end": 184.72
+   "start": 178.825,
+   "end": 183.275
   },
   {
    "i": 37,
    "text": "than it has ever been for anything watching from Earth.",
-   "start": 184.733,
-   "end": 187.183
+   "start": 183.375,
+   "end": 186.55
   },
   {
    "i": 38,
    "text": "And it is still going.",
-   "start": 188.49,
-   "end": 189.727
+   "start": 187.14,
+   "end": 188.665
   }
  ]
 }

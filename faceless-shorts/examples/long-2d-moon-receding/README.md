@@ -9,8 +9,9 @@ word** (466 words, exact TTS word boundaries, `exact_words: true`).
 One `shots.js` renders both aspects (layout via `X()/Y()/U()/capTopFrac()`):
 
 ```bash
-# from faceless-shorts/  (needs Node 22+, ffmpeg, Chrome/Chromium, edge-tts in the venv)
-scripts/py scripts/voice_exact.py examples/long-2d-moon-receding --min-seconds 130 --tts edge
+# from faceless-shorts/  (needs Node 22+, ffmpeg, Chrome/Chromium, espeak-ng; venv from setup.sh)
+# Default voice = original Kokoro am_michael with exact pred_dur word timings (no edge-tts):
+scripts/py scripts/voice_kokoro_exact.py examples/long-2d-moon-receding --min-seconds 130
 cd examples/long-2d-moon-receding
 node tools/capture.mjs check && node tools/capture.mjs cues && scripts/py tools/mix.py .
 FPS=24 node tools/capture.mjs video renders/long-2d-moon-9x16.mp4

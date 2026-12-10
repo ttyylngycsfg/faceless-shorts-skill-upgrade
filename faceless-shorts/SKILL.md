@@ -20,7 +20,7 @@ bash scripts/setup.sh       # Node 22+ · ffmpeg · Chrome · voice venv — pri
 bash scripts/selftest.sh    # prints "SELFTEST PASSED" (classic styles)
 bash scripts/selftest_long.sh   # prints "SELFTEST LONG PASSED" (130 s+ 2D pipeline, both aspects)
 # Long-form demo (animated 2D film, NOT a slideshow — see examples/long-2d-moon-receding/README.md):
-scripts/py scripts/voice_exact.py examples/long-2d-moon-receding --min-seconds 130 --tts edge
+scripts/py scripts/voice_kokoro_exact.py examples/long-2d-moon-receding --min-seconds 130
 cd examples/long-2d-moon-receding && node tools/capture.mjs check && node tools/capture.mjs cues \
   && scripts/py tools/mix.py . && FPS=24 node tools/capture.mjs video renders/long-2d-moon-9x16.mp4
 # 16:9 version: VID_W=1920 VID_H=1080 QS='&w=1920&h=1080' FPS=24 node tools/capture.mjs video renders/long-2d-moon-16x9.mp4
@@ -49,27 +49,26 @@ Pillow slideshow experiment was removed in v3 for exactly that reason; never del
   and keep the action above `capTopFrac()` — one `shots.js` then renders both aspects.
   (Legacy shot files written in absolute 1080×1920 pixels still render, framed by their `cam`, but
   new work uses fractions.)
-- **Live subtitles, word-accurate (karaoke).** Captions highlight the ACTIVE spoken word yellow
-  (with a pop + underline) using the exact per-word `s/e` in `data/words.json`. Generate them with
-  `scripts/voice_exact.py` (edge-tts WordBoundary times, onset-aligned to the decoded audio,
-  sequence-validated against the script; `data/lines.json` header records `exact_words: true`).
-  Whisper re-timing (`words.py`) is approximate by comparison — for karaoke delivery use
-  `voice_exact.py`, and verify with `capture.mjs check` caption listing + spot frames mid-word.
-  **Prefer the ORIGINAL Kokoro voice (`am_michael` etc.)?** Use `scripts/voice_kokoro_exact.py`
-  instead: the PyTorch Kokoro model's duration predictor returns exact per-phoneme frame counts
-  (`pred_dur`, 25 ms/frame; the audio is generated from them), which map back to exact word
-  times — same `exact_words: true` guarantee, local voice, no Whisper estimation. (The classic
-  `voice.py` kokoro-onnx path can't do this — `create()` hides the durations, forcing Whisper.)
-  Needs torch + `kokoro` + espeak-ng (optional in `setup.sh`; see §3b).
+- **Live subtitles, word-accurate (karaoke) — default voice is the ORIGINAL Kokoro voice.**
+  Captions highlight the ACTIVE spoken word yellow (with a pop + underline) using the exact
+  per-word `s/e` in `data/words.json`. Generate them with `scripts/voice_kokoro_exact.py`:
+  the original default voice (`am_michael`; the PyTorch Kokoro backend) returns its duration
+  predictor's exact per-phoneme frame counts (`pred_dur`, 25 ms/frame — the audio is generated
+  from them), mapped back to words and onset-aligned per sentence; `data/lines.json` header
+  records `exact_words: true`. No edge-tts voices and no Whisper estimation in the default
+  karaoke path. (The classic `voice.py` kokoro-onnx path can't do this for long films —
+  `create()` hides the durations, forcing Whisper — so long-form uses the torch backend with
+  the same voice/weights.) Needs torch + `kokoro` + espeak-ng (installed by `setup.sh`; §3b).
+  Verify with `capture.mjs check` caption listing + spot frames mid-word.
 - **Budget by words.** ~2.6 spoken words/second including pauses: 130 s ≈ 340 words / ~31 lines,
-  180 s ≈ 470 words. `voice_exact.py --estimate-only --target-seconds N` before writing;
+  180 s ≈ 470 words. `voice_kokoro_exact.py --estimate-only --target-seconds N` before writing;
   `--min-seconds 130` fails synthesis if the measured narration is short.
 - **Structure for retention.** Hook → chapters of ~20-30 s (setup → escalation → twist/reveal on a
   named word via `Wd()`) → payoff → loop ending. One line = one cut; sentences still spoken in one
   pass. Continuous objects (a drifting Moon, a slowing Earth spin) animate on film time `t`
   across cuts inside a chapter.
 - **Render long without melting the machine:** `FPS=24` for capture (engine is time-based;
-  30 fps is the classic default). Full sequence: `voice_exact.py` → `capture.mjs check` (both
+  30 fps is the classic default). Full sequence: `voice_kokoro_exact.py` → `capture.mjs check` (both
   aspects) → `cues` → `mix.py` → `sheet` QA → `video`. See §3b.
 - **QA for long:** `data/lines.json` duration ≥ target · `exact_words: true` · contact sheet
   beginning/middle/end · mid-word frames show the spoken word yellow · `volumedetect` > −50 dB.
@@ -96,14 +95,15 @@ Each style = `styles/<style>/style-sheet.png` (the look in one image, drawn by t
 
 ## 0. First use on a computer
 `bash SKILL/scripts/setup.sh` until it prints **All set** (checks Node 22+, ffmpeg, Chrome; builds `~/.faceless-shorts/venv`;
-downloads the Kokoro voice ~340 MB and Whisper small.en ~0.5 GB). Install anything missing the free, official way, and ask
+downloads the Kokoro voice ~340 MB, Whisper small.en ~0.5 GB, and CPU torch + the torch-Kokoro weights
+~330 MB for the default long-form voice, and checks espeak-ng). Install anything missing the free, official way, and ask
 before anything that needs a password. Then `bash SKILL/scripts/selftest.sh` must print **SELFTEST PASSED**: open the
 contact sheet and clip it names and look at them.
 
 ## 1. Intake (ONE message, defaults filled in)
 Ask only what's unknown, all at once: topic (or "you pick 3 ideas"), a link to a short whose format they like (optional),
 length (**classic ~30 s** · **long 130 s+** — if long, budget words first: ~340 words for 130 s, ~2.6 words/s;
-run `voice_exact.py --estimate-only --target-seconds N`), aspect (**9:16 1080×1920** default · **16:9 1920×1080** — Inside Out v3 renders both from one shots.js with relative layout; see STYLE.md), voice (`SKILL/scripts/py SKILL/scripts/voice.py --list`; default `am_michael`), voiceover mode:
+run `voice_kokoro_exact.py --estimate-only --target-seconds N`), aspect (**9:16 1080×1920** default · **16:9 1920×1080** — Inside Out v3 renders both from one shots.js with relative layout; see STYLE.md), voice (`SKILL/scripts/py SKILL/scripts/voice.py --list`; default `am_michael`), voiceover mode:
 **AI voice** (default) · **their own recording** (they record after seeing the script; `words.py --audio`) ·
 **captions-only** (no voice yet; `estimate.py`), music (built-in bed · none · their own royalty-free file), end line / handle.
 "Just go" = the defaults.
@@ -141,14 +141,12 @@ reliable source (list them in `script.json` "sources"). Health topics: accurate,
    `examples/long-2d-moon-receding/` is the reference for chapter structure + space components).
    Write `script.json` to the long word budget (chapters of ~20-30 s, a retention beat on a named
    word at least every chapter, loop ending; `sources` listed).
-2. Budget + voice with EXACT word timings:
-   `SKILL/scripts/py SKILL/scripts/voice_exact.py <proj> --estimate-only --target-seconds 150`, then
-   `SKILL/scripts/py SKILL/scripts/voice_exact.py <proj> --min-seconds 130 --tts edge`
-   (writes `data/narration.wav`, `data/lines.json` with `exact_words`, `data/words.json`).
-   For the original local Kokoro voice with the same exactness, substitute
+2. Budget + voice with EXACT word timings (default voice = the original Kokoro `am_michael`):
+   `SKILL/scripts/py SKILL/scripts/voice_kokoro_exact.py <proj> --estimate-only --target-seconds 150`, then
    `SKILL/scripts/py SKILL/scripts/voice_kokoro_exact.py <proj> --min-seconds 130`
-   (voice/speed come from `script.json`; exact per-phoneme `pred_dur` frames → word times;
-   needs torch + kokoro + espeak-ng, weights auto-download once).
+   (writes `data/narration.wav`, `data/lines.json` with `exact_words`, `data/words.json`;
+   voice/speed come from `script.json` — default `am_michael` — exact per-phoneme `pred_dur`
+   frames → word times; needs torch + kokoro + espeak-ng from `setup.sh`, weights auto-download once).
 3. Rewrite `src/shots.js` chapter by chapter: same hero/kit, new real-world components added to
    `src/core/kit.js` in the flat look; layout with `X(f)/Y(f)/U()` and `capTopFrac()` so the one
    shot list renders 9:16 AND 16:9; continuous motion on film time `t`; reveals on `Wd(...)` words;

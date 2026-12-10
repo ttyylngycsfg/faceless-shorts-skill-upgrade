@@ -1,6 +1,7 @@
 """Exact word-timed narration with the ORIGINAL Kokoro voice (scripts/voice.py's am_michael
 etc.) — same local $0 model, no API — producing data/narration.wav + data/lines.json +
-data/words.json with karaoke-grade exact active-word timings, like voice_exact.py (edge-tts).
+data/words.json with karaoke-grade exact active-word timings. This is the DEFAULT voice
+backend for long-form/karaoke work in this skill (the original skill's default voice).
 
   scripts/py scripts/voice_kokoro_exact.py <project> [--voice am_michael] [--speed 1.0]
   scripts/py scripts/voice_kokoro_exact.py <project> --estimate-only --target-seconds 130
@@ -14,9 +15,9 @@ predictor in the open: `KModel(..., return_output=True)` returns `pred_dur`, the
 frame count (25 ms/frame at 24 kHz = 600 samples) of EVERY phoneme token, and the audio
 is literally generated from those counts (len(audio) == sum(pred_dur) * 600, verified).
 Mapping phonemes back to script words (espeak-ng IPA, spaces are tokens too) therefore
-gives each word's spoken start/end by construction — the same ground-truth status as
-edge-tts WordBoundary events. A per-sentence onset snap (first audible sample) removes
-the decoder's leading-pad offset, exactly as in voice_exact.py.
+gives each word's spoken start/end by construction — ground truth at 25 ms/frame
+resolution (finer than one 24 fps video frame). A per-sentence onset snap (first
+audible sample) removes the decoder's leading-pad offset.
 
 Needs (heavier than kokoro-onnx, hence optional in setup.sh): torch (CPU fine),
 the `kokoro` package's model module, transformers, huggingface_hub, loguru, espeak-ng.

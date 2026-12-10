@@ -5,7 +5,6 @@
   "outro": 1.2,
   "gap": 0.35,
   "music": "bed",
-  "edge_voice": "en-US-ChristopherNeural",
   "voice": "am_michael",
   "format": "9:16 1080x1920 or 16:9 1920x1080 (tools/capture.mjs VID_W/VID_H + QS)",
   "sources": [

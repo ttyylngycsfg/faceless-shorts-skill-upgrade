@@ -3,8 +3,10 @@
 # engine check at BOTH aspects -> cues/mix -> a draft clip with sound. Prints SELFTEST LONG PASSED.
 #   bash selftest_long.sh              full check on the moon demo (draft excerpt render)
 #   bash selftest_long.sh --audio-only voice+timing only, no Chrome render (fast CI check)
-# Needs: ffmpeg, python3 (+ edge-tts for exact timings; falls back to espeak-ng, then estimate),
-#        Node 22+ and Chrome/Chromium for the render part (CHROME=/path/to/chrome to override).
+# Needs: ffmpeg, espeak-ng, python3 with the Kokoro-exact stack (torch + kokoro, from setup.sh;
+#        first run downloads the Kokoro torch weights ~330 MB once), Node 22+ and
+#        Chrome/Chromium for the render part (CHROME=/path/to/chrome to override).
+# Default voice throughout: the original Kokoro am_michael with exact pred_dur timings.
 set -u
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
 PY="$SKILL/scripts/py"
@@ -16,12 +18,11 @@ fail=0
 cp -R "$DEMO" "$T/proj"
 
 echo "== estimate (demo script must budget >= 130 s)" | tee -a "$LOG"
-EST=$("$PY" "$SKILL/scripts/voice_exact.py" "$T/proj" --estimate-only --target-seconds 130 2>&1) || fail=1
+EST=$("$PY" "$SKILL/scripts/voice_kokoro_exact.py" "$T/proj" --estimate-only --target-seconds 130 2>&1) || fail=1
 echo "$EST" | tee -a "$LOG"
 
 echo "== exact voice (measured duration must be >= 130 s)" | tee -a "$LOG"
-"$PY" "$SKILL/scripts/voice_exact.py" "$T/proj" --min-seconds 130 --tts edge >> "$LOG" 2>&1 \
-  || "$PY" "$SKILL/scripts/voice_exact.py" "$T/proj" --min-seconds 130 --tts espeak >> "$LOG" 2>&1 \
+"$PY" "$SKILL/scripts/voice_kokoro_exact.py" "$T/proj" --min-seconds 130 >> "$LOG" 2>&1 \
   || { note "voice" "FAILED (see $LOG)"; fail=1; }
 tail -3 "$LOG"
 

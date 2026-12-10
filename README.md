@@ -13,7 +13,7 @@ with live karaoke subtitles**, and a **quick-start guide**.
 ```bash
 cd faceless-shorts
 bash scripts/setup.sh                            # Node 22+ · ffmpeg · Chrome · voice venv
-scripts/py scripts/voice_exact.py examples/long-2d-moon-receding --min-seconds 130 --tts edge
+scripts/py scripts/voice_kokoro_exact.py examples/long-2d-moon-receding --min-seconds 130
 cd examples/long-2d-moon-receding
 node tools/capture.mjs check && node tools/capture.mjs cues && scripts/py tools/mix.py .
 FPS=24 node tools/capture.mjs video renders/long-2d-moon-9x16.mp4
@@ -34,7 +34,7 @@ faceless-shorts/
   SKILL.md                        agent instructions (v2: quick start + long-form §3b)
   QUICKSTART.md                   quick-start guide
   scripts/                        setup · selftest · selftest_long · voice · words · estimate
-                                  new_video · voice_exact.py (exact karaoke timings)
+                                  new_video · voice_kokoro_exact.py (original Kokoro voice, exact karaoke timings)
   styles/<6 styles>/              STYLE.md + style-sheet.png + example/ (unchanged from v1)
   examples/long-2d-moon-receding/ reference 130 s+ animated project (39 shots, both aspects)
 ```

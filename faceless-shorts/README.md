@@ -6,7 +6,7 @@ word-synced captions, animation, sound effects and music, rendered to MP4. No AI
 **v3 adds long-form:** animated films of **130 seconds and up** (191.7 s reference demo) in the
 original engines — same 2D hero/characters/themes, more chapters and real-world components —
 at **9:16 (1080×1920) and 16:9 (1920×1080)** from one shot list, with **live karaoke subtitles**
-highlighting the active spoken word from exact TTS word timings (`scripts/voice_exact.py`),
+highlighting the active spoken word from exact word timings (`scripts/voice_kokoro_exact.py`, original Kokoro voice),
 a `--min-seconds` guard, and a word-budget estimator (~340 words for 130 s).
 
 **→ Start here: [`QUICKSTART.md`](QUICKSTART.md)** (60-second path, word budgets, troubleshooting).
@@ -21,8 +21,8 @@ a `--min-seconds` guard, and a word-budget estimator (~340 words for 130 s).
 7. **Inside Out Long** (v3): the flat 2D engine at length — animated hero, Earth/Moon/telescopes/lasers/tides/eclipses, karaoke subtitles. Example: *The Moon is slowly leaving us* (`examples/long-2d-moon-receding/`, 191.7 s).
 
 **How it works**
-script.json → voice (local Kokoro/Whisper for classic Shorts, or `voice_exact.py` TTS word boundaries
-for exact karaoke timings) → shots drawn in code (the same Canvas2D hero/kit, chaptered longer),
+script.json → voice (local Kokoro/Whisper for classic Shorts, or `voice_kokoro_exact.py` duration-predictor timings
+for exact karaoke timings on long films) → shots drawn in code (the same Canvas2D hero/kit, chaptered longer),
 each cut and reveal placed on its word, subtitles highlighting the word being spoken → procedural
 sound + music → headless Chrome capture → MP4 (9:16 and/or 16:9).
 The agent checks a contact sheet of the whole video before you ever see it.
@@ -31,7 +31,7 @@ title, visibility and category first), or shares it via GoFile when you ask and 
 GoFile is completely optional; the skill never requires it (or any account) to make or deliver a video.
 
 **Needs:** Claude Code (or Claude with a linked computer), Node.js 22+, ffmpeg, Google Chrome, Python 3.10+,
-~1 GB for the classic voice and Whisper models (the exact-timing long path uses edge-tts, free, no key).
+~1 GB for the classic voice and Whisper models, plus CPU torch + Kokoro weights (~330 MB once) and espeak-ng for the exact-timing long path — all free, no API key.
 Claude installs what's missing.
 
 **Windows:** run the scripts in Git Bash (installed with Git for Windows; Claude Code uses it already).
@@ -43,10 +43,10 @@ Start a new session and ask:
 "Make a 2-minute long faceless video about why the Moon drifts away."
 
 **Layout:** `QUICKSTART.md` (start here) · `SKILL.md` (what Claude follows) · `scripts/` (setup, selftest, selftest_long,
-new_video, voice, voice_exact, words, estimate) · `styles/<style>/` (`style-sheet.png`, `STYLE.md`, `example/` =
+new_video, voice, voice_kokoro_exact, words, estimate) · `styles/<style>/` (`style-sheet.png`, `STYLE.md`, `example/` =
 a complete project that renders as-is; Inside Out engine is aspect-variable + karaoke) ·
 `examples/long-2d-moon-receding/` (reference 130 s+ animated project, both aspects).
 
 **Licenses:** the code, stories, drawings and sound are original and free to use in your videos. Inter font: SIL Open Font
 License 1.1. Installed on first use: Kokoro-82M (Apache-2.0) via kokoro-onnx (MIT), faster-whisper + Whisper small.en (MIT),
-numpy, scipy; exact-timing voice: edge-tts (free, no key), espeak-ng (optional, offline).
+numpy, scipy; exact-timing long voice (original Kokoro, pred_dur): torch (CPU), transformers, huggingface_hub, loguru, kokoro + espeak-ng.

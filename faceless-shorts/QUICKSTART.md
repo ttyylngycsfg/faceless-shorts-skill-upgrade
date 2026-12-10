@@ -14,8 +14,8 @@ You need: Node 22+, ffmpeg, Chrome/Chromium, Python 3.10+. Setup installs the re
 
 ```bash
 cd faceless-shorts
-bash scripts/setup.sh                 # prints "All set" (venv: Kokoro voice, Whisper, edge-tts)
-scripts/py scripts/voice_exact.py examples/long-2d-moon-receding --min-seconds 130 --tts edge
+bash scripts/setup.sh                 # prints "All set" (venv: Kokoro voices + torch exact-timing backend, Whisper)
+scripts/py scripts/voice_kokoro_exact.py examples/long-2d-moon-receding --min-seconds 130
 cd examples/long-2d-moon-receding
 node tools/capture.mjs check          # must say CHECK OK (both aspects: see below)
 node tools/capture.mjs cues && scripts/py tools/mix.py .
@@ -50,8 +50,8 @@ start a new session, ask: *"Make a 2-minute Inside Out long video about black ho
 | 180 s | ~470 | ~39 |
 
 ```bash
-scripts/py scripts/voice_exact.py <project> --estimate-only --target-seconds 130
-scripts/py scripts/voice_exact.py <project> --min-seconds 130 --tts edge   # fails loudly if under 130 s
+scripts/py scripts/voice_kokoro_exact.py <project> --estimate-only --target-seconds 130
+scripts/py scripts/voice_kokoro_exact.py <project> --min-seconds 130   # fails loudly if under 130 s
 ```
 
 Structure long scripts as chapters (hook → 3–5 chapters of ~20–30 s → payoff → loop ending),
@@ -59,26 +59,22 @@ one line = one cut, reveals landing on their spoken word (`Wd('word', line)` in 
 
 ## Live subtitles (karaoke) — how the sync is exact
 
-`scripts/voice_exact.py` synthesises each sentence in one pass and records a **WordBoundary event
-per word from the TTS stream itself**, onset-aligned to the decoded audio, validated word-for-word
-against your script (`data/lines.json` records `exact_words: true`; 466/466 words exact in the demo).
-`core/captions.js` then highlights the active word yellow as it is spoken (previous words white,
-upcoming dimmed) — the text on screen is taken from the spoken words, so it cannot drift from the audio.
-(The classic Kokoro+Whisper path still works for Shorts; its timings are Whisper-estimated.)
-
-**Want the original local Kokoro voice (`am_michael`) with the same exact sync?** Use
-`scripts/voice_kokoro_exact.py` instead of `voice_exact.py`: the PyTorch Kokoro model's duration
-predictor exposes the exact per-phoneme frame counts the audio is generated from (25 ms/frame),
-so word times stay exact (`exact_words: true`) with the original voice — no Whisper estimation.
-Needs torch + the `kokoro` package + espeak-ng (`pip install torch transformers huggingface_hub
-loguru kokoro`; weights ~330 MB download once). Everything else (check → cues → mix → render)
-is unchanged.
+The default voice is the **original local Kokoro voice (`am_michael`, `scripts/voice.py`'s default)** —
+no edge-tts voices. `scripts/voice_kokoro_exact.py` synthesises each sentence in one pass with the
+PyTorch Kokoro backend and reads its **duration predictor's exact per-phoneme frame counts**
+(`pred_dur`, 25 ms/frame — the audio is generated from them), mapped back to script words and
+onset-aligned to the decoded audio (`data/lines.json` records `exact_words: true`; 466/466 words
+exact in the demo). `core/captions.js` then highlights the active word yellow as it is spoken
+(previous words white, upcoming dimmed) — the text on screen is taken from the spoken words, so
+it cannot drift from the audio. Needs torch + the `kokoro` package + espeak-ng (installed by
+`setup.sh`; weights ~330 MB download once). (The classic Kokoro+Whisper path still works for
+Shorts; its timings are Whisper-estimated — don't use it for karaoke-accurate delivery.)
 
 ## Make your own long 2D video (Inside Out)
 
 1. `bash scripts/new_video.sh inside-out my-long-video` (or copy `examples/long-2d-moon-receding/`).
 2. Write `script.json` to the word budget (`text` per line; `sources` for facts). Numbers as spoken.
-3. `voice_exact.py` → `capture.mjs check` (both aspects) → write `src/shots.js` (hero `K.man`,
+3. `voice_kokoro_exact.py` → `capture.mjs check` (both aspects) → write `src/shots.js` (hero `K.man`,
    kit components — add new real-world objects to `core/kit.js` in the flat palette, layout with
    `X(f)/Y(f)/U()`, keep action above `capTopFrac()`, cues per shot) → `cues` → `mix.py` → QA sheet
    (`capture.mjs sheet review/all.jpg 2 6` for long films) → render each aspect.
@@ -88,7 +84,7 @@ is unchanged.
 `script.json` (unchanged format):
 ```json
 { "title": "…", "speed": 1.0, "lead": 0.45, "outro": 1.2, "gap": 0.35, "music": "bed",
-  "edge_voice": "en-US-ChristopherNeural", "voice": "am_michael",
+  "voice": "am_michael",
   "sources": ["NASA Science, lunar laser ranging (38 mm/year recession)"],
   "lines": [{ "text": "What happens if the Moon slowly drifts away from Earth?" }] }
 ```
@@ -115,9 +111,9 @@ bash scripts/upload_gofile.sh <file>.mp4    # prints the share link; skips clean
 | `TOO SHORT … Add ~N more spoken words` | The guard worked — add lines/chapters, re-run voice. |
 | `Chrome not found` | install Google Chrome/Chromium, or set `CHROME=/path/to/chrome` |
 | `word "x" not found in line N` | a `Wd()` trigger word isn't in that script line — fix the trigger or the line |
-| edge-tts SSL error behind a proxy | honoured automatically via `SSL_CERT_FILE`; else `--tts espeak`/`estimate` (not exact) |
-| captions look estimated, not exact | you used Whisper/`estimate.py` timings — re-run `voice_exact.py --tts edge` (or `voice_kokoro_exact.py` for the local Kokoro voice) and check `exact_words: true` |
-| `voice_kokoro_exact` import error | install `torch transformers huggingface_hub loguru kokoro` in the venv + `espeak-ng` on PATH (or use `voice_exact.py --tts edge`) |
+| `voice_kokoro_exact` cannot find espeak-ng | install it (`sudo apt install espeak-ng` · `brew install espeak-ng`) — it phonemizes for the exact timings |
+| captions look estimated, not exact | you used Whisper/`estimate.py` timings — re-run `voice_kokoro_exact.py` (original Kokoro voice, exact `pred_dur` timings) and check `exact_words: true` |
+| `voice_kokoro_exact` import error | re-run `bash scripts/setup.sh` (installs torch CPU + transformers + huggingface_hub + loguru + kokoro) and ensure `espeak-ng` is on PATH |
 | 16:9 framing off | your shots used absolute 1080×1920 pixels — switch to `X(f)/Y(f)/U()` + `cam: [X(0.5), Y(0.42)]` |
 | long render slow | `FPS=24` (default capture is 30); 3D styles: `SOFTWARE_GL=1` per SKILL.md |
 | Windows | run `.sh` in Git Bash; Python via `py -3` |
@@ -128,7 +124,7 @@ bash scripts/upload_gofile.sh <file>.mp4    # prints the share link; skips clean
 faceless-shorts/
   QUICKSTART.md            this file
   SKILL.md                 full agent instructions (styles, long-form §3b, QA, publishing)
-  scripts/                 setup · selftest · selftest_long · voice · voice_exact (karaoke timings)
+  scripts/                 setup · selftest · selftest_long · voice · voice_kokoro_exact (default long voice, exact timings)
                            words · estimate · new_video
   styles/<style>/          STYLE.md + style-sheet.png + example/ (Inside Out engine is v3: both aspects + karaoke)
   examples/long-2d-moon-receding/   reference 130 s+ animated project (39 shots, both aspects)

@@ -104,3 +104,29 @@ Measured:
 Caveat: 25 ms/frame is the resolution of the ground truth itself (finer
 than one 24 fps video frame). Needs torch + kokoro + espeak-ng (optional
 in setup.sh; heavier than kokoro-onnx, weights ~330 MB once).
+
+## Addendum 2 (2026-12-10) — Kokoro is now THE default voice; edge backend removed
+
+At the maintainer's direction, the original skill's default voice (local
+Kokoro `am_michael`) is now the upgraded skill's default voice everywhere,
+keeping 100% active-word caption accuracy via the `pred_dur` timings in
+`scripts/voice_kokoro_exact.py`. The edge-tts backend (`voice_exact.py`, the
+`en-US-ChristopherNeural` voice used for the first films above) has been
+**removed from the repo** — no instruction, setup step or self-test uses an
+edge voice anymore. `setup.sh` installs the torch/Kokoro stack by default
+(CPU torch + kokoro --no-deps + espeak-ng check) and `selftest_long.sh` now
+synthesizes with Kokoro.
+
+Demo project data regenerated under the new default (tracked files):
+190.04 s, 466 words, header `kokoro:am_michael`, `exact_words: true`;
+`cues.json` regenerated (59 cues). Engine `CHECK OK` at both aspects on the
+regenerated data; `SELFTEST LONG PASSED` on the Kokoro backend.
+
+The earlier edge-voice films above remain as historical renders. Under the
+new default, both full Kokoro-voice films are uploaded (optional GoFile
+copies, same folder):
+- 9:16: `long-2d-moon-9x16-kokoro.mp4` (see addendum above)
+- 16:9: `long-2d-moon-16x9-kokoro.mp4`, 190.040 s, 1920x1080, mean -18.6 dB,
+  MD5 `066ddd8423a93bac8d8af506f4d2b1da` (matches local; copy in
+  `/artifacts/`); karaoke highlight verified at sampled Kokoro word
+  instants (lasers/going) in the encoded file.
