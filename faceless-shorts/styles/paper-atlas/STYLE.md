@@ -1,4 +1,4 @@
-# Paper Atlas: history told in cut paper, 9:16
+# Paper Atlas: history told in cut paper, 9:16 and 16:9
 
 Storybook, curious, grand. Every shape is cut paper on aged parchment (a light paper edge and a soft drop shadow),
 maps with crimson routes, gold date ribbons, wax seals, simple period figures, captions on torn paper strips.
@@ -10,7 +10,9 @@ Example: `example/` = **HOW ONE BAKERY BURNED DOWN LONDON** (1666; 41 s, 10 shot
 - Maps first: where, then who, then what. A gold ribbon (`K.ribbon('1666', x, y, s)`) opens every new era.
 - Night = the same parchment under a navy wash (`nightPage` in the example); day = parchment + pale sky.
 - No battles or violence shown: tell it with objects, places and consequences (fire, smoke, rebuilt houses).
-- Captions: Caladea serif on a torn paper strip, 2-4 words, one crimson word, y 1640 (auto-fit).
+- Captions: LIVE karaoke on the torn paper strip (v3) — Caladea serif, 2-4 words, ink with the ACTIVE
+  spoken word crimson (slightly popped) exactly while spoken, upcoming words dimmed, from the exact
+  `data/words.json` timings (`scripts/voice_kokoro_exact.py`). Portrait y 1640; landscape up to 4 words/chunk.
 - Narration: `bm_george` (UK documentary). Music `"tension"` for disasters, `"bed"` for lighter history.
 - Facts and numbers checked against museums, encyclopaedias or primary records, listed in `script.json` "sources".
   Don't put invented quotes on signs: paraphrase what happened instead.
@@ -25,6 +27,13 @@ Example: `example/` = **HOW ONE BAKERY BURNED DOWN LONDON** (1666; 41 s, 10 shot
   `captionStrip`.
 - The example adds `house`, `flame`, `smoke`, `wind`, `stPauls`, `oven` in `shots.js`.
 
-## 3. QA pitfalls we've hit
-- Timeline or labels colliding with the caption strip → keep them above y 1450.
+## 3. Aspect + length (v3)
+- Stage is variable (9:16 default, 16:9 supported; `VID_W/VID_H/QS` in capture). Anchor kit/shots at
+  `X(f)/Y(f)` fractions and scale sizes by `U()` (kit functions already scale their internal sizes by `U()`,
+  so pass original design sizes; positions must be converted). Keep shot-local set pieces the same way.
+- Lengths: the example's ~41 s classic, and 130 s+ long histories by chaptering more shots on the
+  `cut(i)`/`Wd()` narration clock (see SKILL.md §3b) — one shots.js renders both aspects.
+
+## 4. QA pitfalls we've hit
+- Timeline or labels colliding with the caption strip → keep them above y 1450 (portrait fractions).
 - Map labels unreadable under coloured marks → put them on a `slip`.
