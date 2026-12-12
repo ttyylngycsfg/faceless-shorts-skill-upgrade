@@ -1,40 +1,40 @@
-// Captions: 1-3 words, Inter Black, white with a thick ink outline, ONE yellow word, centre lower third.
-// Each script line has "caps": "WHAT IF *YOU | SWALLOW *GUM?"  ("|" = next caption, "*" = the yellow word).
-// Without "caps", the line is chunked automatically (2-3 words, the longest word goes yellow).
-// A chunk appears 0.05 s before its first word and stays until the next chunk (or shortly after the line ends).
-import { ctx, C, clamp, lerp, seg, eob } from './lib.js';
+// Captions v2 — LIVE karaoke, Stick Story look preserved: sentence case white on the dark rounded
+// bar, and the ACTIVE spoken word in gold (slightly popped) exactly while it is spoken; past words
+// white, upcoming dimmed. Chunks come from the SPOKEN words in data/words.json (exact timings from
+// scripts/voice_kokoro_exact.py). Portrait (9:16): 3 words/chunk at y 1690 as before.
+// Landscape (16:9): up to 4 words/chunk.
+import { ctx, C, W, H, clamp, lerp, seg, eob } from './lib.js';
 import { T, lineWords } from './timing.js';
 import { captionBar, CAPLOOK } from './kit.js';
 
-export const CAP = { y: 1400, size: 150, maxW: 900 };
+export const CAP = { y: 1690, size: 92, maxW: 920, perChunk: 3 };
 let caps = [];
 
-function autoChunks(text) {
-  const ws = text.toUpperCase().split(/\s+/).filter(Boolean), out = [];
-  for (let i = 0; i < ws.length;) { const n = ws.length - i === 4 ? 2 : Math.min(3, ws.length - i); out.push(ws.slice(i, i + n)); i += n; }
-  return out.map((c) => { const k = c.reduce((b, w, j) => (w.replace(/[^A-Z]/g, '').length > c[b].replace(/[^A-Z]/g, '').length ? j : b), 0); return c.map((w, j) => (j === k ? '*' + w : w)).join(' '); });
+export function capLayout() {
+  const landscape = W > H;
+  CAP.y = landscape ? Math.round(H * 0.86) : Math.round(H * 0.8802);   // 1690/1920 in portrait, as before
+  CAP.perChunk = landscape ? 4 : 3;
+  return CAP;
 }
 
 export function buildCaptions(script) {
+  capLayout();
   caps = [];
   script.lines.forEach((ln, i) => {
-    const chunks = (ln.caps ? ln.caps.split('|') : autoChunks(ln.text)).map((s) => s.trim()).filter(Boolean);
     const ws = lineWords(i); if (!ws.length) return;
-    const counts = chunks.map((c) => c.split(/\s+/).length), N = counts.reduce((a, b) => a + b, 0);
-    const nm = (w) => String(w).toLowerCase().replace(/[^a-z0-9']+/g, '');
-    let acc = 0, from = 0;
-    chunks.forEach((c, j) => {
-      // find the chunk's first word in the spoken line (from where the last chunk started); else place it by word count
-      const first = nm(c.split(/\s+/)[0]);
-      let idx = j === 0 ? 0 : ws.findIndex((w, k) => k > from && first && (nm(w.w) === first || (first.length > 2 && nm(w.w).startsWith(first))));
-      if (idx < 0) idx = Math.max(from + (j ? 1 : 0), Math.min(ws.length - 1, Math.round(acc * ws.length / N)));
-      acc += counts[j]; from = idx;
-      caps.push({ line: i, s: ws[idx].s - 0.05, words: c.split(/\s+/).map((w) => ({ txt: w.replace('*', ''), hi: w.startsWith('*') })) });
-    });
+    for (let k = 0; k < ws.length; k += CAP.perChunk) {
+      const chunk = ws.slice(k, k + CAP.perChunk);
+      caps.push({
+        line: i,
+        s: chunk[0].s - 0.03,
+        e: chunk[chunk.length - 1].e,
+        words: chunk.map((w) => ({ txt: String(w.w), s: w.s, e: w.e })),
+      });
+    }
   });
   caps.forEach((c, k) => {
     const next = caps[k + 1], lineEnd = T.lines[c.line].end;
-    c.e = next ? (next.s - lineEnd > 0.7 && next.line !== c.line ? lineEnd + 0.35 : next.s) : T.dur;
+    c.e = next ? (next.s - lineEnd > 0.7 && next.line !== c.line ? lineEnd + 0.35 : Math.max(next.s, c.words[c.words.length - 1].e)) : T.dur;
   });
   return caps;
 }
@@ -42,6 +42,7 @@ export const captionList = () => caps;
 
 export function drawCaption(t) {
   const c = caps.find((c) => t >= c.s && t < c.e); if (!c) return;
-  const lt = t - c.s, sc = lt < 0.18 ? lerp(0.7, 1, eob(seg(lt, 0, 0.18))) : 1;
-  captionBar(c.words, 540, CAPLOOK.y, sc);
+  const lt = t - c.s, sc = lt < 0.18 ? lerp(0.9, 1, eob(seg(lt, 0, 0.18))) : 1;
+  const words = c.words.map((w) => ({ txt: w.txt, active: t >= w.s && t < w.e, dim: t < w.s, pop: t >= w.s && t < w.e ? 1 + 0.12 * eob(seg(t - w.s, 0, 0.14)) : 1 }));
+  captionBar(words, W / 2, CAP.y, sc, CAPLOOK);
 }

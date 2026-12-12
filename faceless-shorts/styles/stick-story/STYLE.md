@@ -1,4 +1,4 @@
-# Stick Story: "What would you do if…?" survival steps, 9:16
+# Stick Story: "What would you do if…?" survival steps, 9:16 and 16:9
 
 Tense, clever, a little funny. Black stick people whose big white eyes do the acting, flat illustrated rooms in day and
 night versions, gold numbered step cards, one picture per clause.
@@ -11,7 +11,9 @@ Example: `example/` = **WHAT IF THE POWER WENT OUT FOR 3 DAYS?** (34 s, 12 shots
   "Step one". Red = danger (cross, warnings), green = safe (check).
 - One picture per clause: cut every 1.5-3 s; the eyes react first (look, then mood), then the body.
 - The same rooms all video; night versions for the problem, daylight for the happy ending.
-- Captions: sentence case on a dark rounded bar, 2-4 words, one gold word, y 1690 (they auto-shrink to fit).
+- Captions: LIVE karaoke on the dark rounded bar (v3) — sentence case, 2-4 words, white with the ACTIVE
+  spoken word gold (slightly popped) exactly while spoken, upcoming dimmed, from the exact
+  `data/words.json` timings (`scripts/voice_kokoro_exact.py`). Portrait y 1690; landscape up to 4 words/chunk.
 - Narration: lively, `am_puck`. Music `"bed"`. Sounds: pop on cards, whoosh on cuts, plops for objects, soft and round.
 - Safety advice is checked against official sources (Red Cross, Ready.gov, CDC) and listed in `script.json`.
 
@@ -26,7 +28,14 @@ Example: `example/` = **WHAT IF THE POWER WENT OUT FOR 3 DAYS?** (34 s, 12 shots
   `cinemaBars(a)` (only on the scary beat), `captionBar`.
 - New set pieces go in `shots.js` (see `tv`, `plug`, `candle`, `bolt` in the example) or the kit if reusable.
 
-## 3. QA pitfalls we've hit
+## 3. Aspect + length (v3)
+- Stage is variable (9:16 default, 16:9 supported; `VID_W/VID_H/QS` in capture). Anchor rooms/people/props at
+  `X(f)/Y(f)` fractions; kit functions scale their internal sizes by `U()` (person height, step cards, props),
+  so pass original design sizes. The floor/ground lines follow the stage (`Y(1350/1920)`, `Y(1560/1920)`).
+- Lengths: the example's ~34 s classic, and 130 s+ long survival films by chaptering more steps on the
+  `cut(i)`/`Wd()` narration clock (see SKILL.md §3b) — one shots.js renders both aspects.
+
+## 4. QA pitfalls we've hit
 - Black figures vanish on night walls → `glow: true` in every night shot.
 - Figures too small in the room → h ≈ 840 for full-body shots.
 - Long captions running off screen → keep chunks short; the bar auto-shrinks but small text is hard to read.
