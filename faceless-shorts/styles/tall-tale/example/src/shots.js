@@ -3,7 +3,7 @@
 // then any 2D overlay. Every shot moves the camera. Times come from the voice: cut(i) = just before line i,
 // Wd('word', i) = when that word is said.
 import * as THREE from 'three';
-import { ctx, clamp, lerp, seg, eo, eio, eob } from './core/lib.js';
+import { ctx, W, H, X, Y, U, clamp, lerp, seg, eo, eio, eob } from './core/lib.js';
 import { L, Wd, T } from './core/timing.js';
 import { camera } from './core/engine.js';
 import * as WD from './core/world.js';
@@ -334,7 +334,7 @@ export function buildShots(E) {
       blit();
       const pop = clamp((t - wb) / 0.22);
       if (pop > 0) {      // the NOTICE slaps onto the screen
-        ctx.save(); ctx.translate(540, 560); ctx.rotate(lerp(-0.4, -0.06, eo(pop))); const sc = lerp(1.8, 1, eo(pop)); ctx.scale(sc, sc);
+        ctx.save(); ctx.translate(X(0.5), Y(560 / 1920)); ctx.rotate(lerp(-0.4, -0.06, eo(pop))); const sc = lerp(1.8, 1, eo(pop)) * U(); ctx.scale(sc, sc);
         ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-250, -290, 520, 600); ctx.fillStyle = '#F4EBD6'; ctx.fillRect(-270, -310, 520, 600); ctx.strokeStyle = '#1F1C33'; ctx.lineWidth = 8; ctx.strokeRect(-250, -290, 480, 560);
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#1F1C33'; ctx.font = '900 92px Inter'; ctx.fillText('NOTICE', -10, -200); ctx.fillStyle = '#B5372E'; ctx.fillRect(-170, -135, 320, 10);
         ctx.font = '900 70px Inter'; ctx.fillText('NO PEOPLE', -10, -40); ctx.fillStyle = '#1F1C33'; ctx.font = '800 50px Inter'; ctx.fillText('MAY BE SENT', -10, 50); ctx.fillText('BY MAIL', -10, 115); ctx.font = '800 30px Inter'; ctx.fillText('POSTMASTER GENERAL', -10, 215);
@@ -365,7 +365,7 @@ export function buildShots(E) {
       blit();
       const sp = clamp((t - wsis - 0.15) / 0.18);
       if (sp > 0) {
-        ctx.save(); ctx.translate(540, 640); ctx.rotate(-0.16); const s = lerp(2.6, 1.25, eo(sp)); ctx.scale(s, s); ctx.globalAlpha = Math.min(1, sp * 1.5);
+        ctx.save(); ctx.translate(X(0.5), Y(640 / 1920)); ctx.rotate(-0.16); const s = lerp(2.6, 1.25, eo(sp)) * U(); ctx.scale(s, s); ctx.globalAlpha = Math.min(1, sp * 1.5);
         ctx.strokeStyle = '#C8283A'; ctx.lineWidth = 14; ctx.beginPath(); ctx.roundRect(-330, -95, 660, 190, 22); ctx.stroke();
         ctx.fillStyle = '#C8283A'; ctx.font = '900 92px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('RETURN TO', 0, -36); ctx.fillText('SENDER', 0, 50);
         ctx.restore();

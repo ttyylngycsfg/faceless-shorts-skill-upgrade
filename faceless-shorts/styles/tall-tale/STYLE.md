@@ -1,4 +1,4 @@
-# Tall Tale 3D: funny true stories, 9:16
+# Tall Tale 3D: funny true stories, 9:16 and 16:9
 
 Playful, clever, a little cheeky. Flat 2D cartoon people (thick ink outlines, big round white heads, bean bodies, stick
 limbs) acting inside a sunny, saturated 3D world: small-town streets, wallpapered shops, meadows, trains. The camera moves
@@ -13,8 +13,11 @@ Example: `example/` = **THE GIRL WHO WAS MAILED TO GRANDMA** (1914; 52 s, 21 sho
 - One hat + one neck thing per character; same look all video. Kids: `kid: true` (short legs) and `height: 1.4`.
 - Camera always moving: push-ins, pans, crane-downs, a punch-in on the reveal word. New shot every 1.5-3 s.
 - Bright midday sun outside, warm bulbs inside, pink sunset for endings or flashbacks.
-- Captions: one word at a time (short words pair up: "a single"), white Inter Black with a black edge and soft shadow,
-  centre screen (y 1340). No colour highlight. Words keep their punctuation.
+- Captions (v3): LIVE karaoke in the original look — one word at a time (short words pair up: "a single"),
+  white Inter Black with a black edge and soft shadow, centre screen (y 1340 portrait); the ACTIVE spoken
+  word turns yellow and pops exactly while spoken, its paired word white after / dimmed before. Chunk
+  timings come from the exact `data/words.json` (`scripts/voice_kokoro_exact.py`); script `caps` chunks
+  keep their displayed text and borrow the matching spoken timings.
 - Story shape: open on the most surprising fact ("they mailed their daughter"), then "See, ..." rewind and explain the
   trick step by step, one picture per clause, short reaction beats, end on a punchline that flips the start.
 - Narration: upbeat storyteller, `am_michael` x1.05. Music `"bounce"` (light comedy). Lots of small sounds: `pop`,
@@ -44,7 +47,15 @@ Build every set once at the top, give each set its own cut-outs, then per shot: 
 renders with depth of field), `blit()`, then any 2D overlay (a RETURN TO SENDER stamp). Cues go on the word
 (`cue(Wd('banned', 17), 'stamp')`).
 
-## 4. QA pitfalls
+## 4. Aspect + length (v3)
+- Stage is variable (9:16 default, 16:9 supported; `VID_W/VID_H/QS` in capture). The 3D world is
+  aspect-independent: `engine.js` reads the stage from `lib.js` (`setSize` from `?w=&h=`), the camera
+  aspect and the grade vignette (`uAsp`) follow it, and the Neutral tone curve + saturation (`uSat`)
+  grade are unchanged. 2D overlays anchor at `X(f)/Y(f)` fractions and scale by `U()`.
+- Lengths: the example's ~52 s classic, and 130 s+ long stories by chaptering more shots on the
+  `cut(i)`/`Wd()` narration clock (see SKILL.md §3b) — one shots.js renders both aspects.
+
+## 5. QA pitfalls
 - A cut-out seen from the side becomes a sliver: keep the camera within ~60° of facing people (`.face(cam)` handles the rest).
 - People inside furniture: check feet heights (boardwalk 0.18, counter top 1.18 + scale 0.08).
 - Shadows only fall inside the sun's shadow box: move `sun.key.target` near the action when you build a new set.
