@@ -1,4 +1,4 @@
-# Deep Dive 3D: stylized 3D "What happens if…?" explainers, 9:16 (the flagship)
+# Deep Dive 3D: stylized 3D "What happens if…?" explainers, 9:16 and 16:9 (the flagship)
 
 Real 3D, rendered in the browser with three.js: sculpted stylized people in warm sunlit sets, glowing x-ray cutaways,
 camera journeys through blood vessels, shallow focus, a camera that never stops moving. Curious, shocking, satisfying.
@@ -15,11 +15,19 @@ Example: `example/` = **WHAT HAPPENS IF YOU HOLD YOUR BREATH?** (37 s, 11 shots)
 - **No gore.** Injury or danger is shown as x-ray, glow, red alarm colour or a warning sign, never wounds.
 - People: one sculpted body, many looks (`new Human({ skin, shirt, pants, shoes, hair, iris })`). Faces are calm and
   readable; avoid hand close-ups (hands are simple mittens).
-- Captions: sentence case, 1-3 words, white with a dark outline, one yellow word (`src/core/captions.js`, y 1480).
+- Captions: LIVE karaoke (v3) — sentence case, 1-3 words in 9:16 / up to 4 in 16:9, white with a dark
+  outline, the ACTIVE spoken word yellow (pop + underline) exactly while spoken, from the exact timings in
+  `data/words.json` (`scripts/voice_kokoro_exact.py`); past words white, upcoming dimmed (`src/core/captions.js`).
   Labels: small dark pills with a leader line (`label()`), counters/facts as pills (`pill()`), `warning()` for danger.
 
 ## 2. Format
-- 1080x1920, 24 fps (cinematic, and faster to render), 30-45 s. Narration `am_michael` x1.0, conversational.
+- **Stage size is variable (v3): 9:16 1080x1920 default, 16:9 1920x1080 supported** — `lib.js` `setSize()` from
+  `?w=&h=`, `VID_W/VID_H/QS` in capture. The 3D camera aspect, the grade vignette and every 2D overlay follow the
+  stage (`X(f)/Y(f)/U()` in lib.js; label/pill/warning sizes scale by `U()`), so one shots.js renders both aspects —
+  anchor overlays at `X(f)/Y(f)` fractions, never absolute portrait pixels (projected `screen()` points are already
+  aspect-correct). 24 fps (cinematic, and faster to render). Lengths: 30-45 s classic examples; 130 s+ long films by
+  chaptering more shots (shots anchor on the narration clock via `cut(i)`/`Wd()`, so any length works; generate exact
+  timings with `scripts/voice_kokoro_exact.py` — see SKILL.md §3b). Narration `am_michael` x1.0, conversational.
 - One line = one shot (cut just before the line: `cut(i)`), and a long line can hold a second shot starting on a word
   (`Wd('blood', 2)`), e.g. x-ray lungs → cut on "blood" → inside the vessel.
 - Music: `"tension"` (low drone + slow pulse) for body/danger topics, `"bed"` for light ones.
@@ -41,7 +49,7 @@ add({ id: 'S03', at: cut(2), note: 'x-ray chest, lungs full', draw(lt, d, t, bli
   reset(); lungs(1);                                                     // pose everything as a pure function of time
   cam.position.copy(lerpV(V3(0.55, 1.5, 1.6), V3(0.3, 1.42, 1.1), eio(lt / d))); cam.lookAt(0, 1.33, 0);
   E.render(X.scene, cam, { ...XLOOK, focus: cam.position.distanceTo(V3(0, 1.33, 0)) }); blit();
-  label('LUNGS: FULL', 760, 520, ...screen(V3(0.1, 1.42, 0.05), cam), eob(seg(lt, 0.2, 0.45)));
+  label('LUNGS: FULL', X(760 / 1080), Y(520 / 1920), ...screen(V3(0.1, 1.42, 0.05), cam), eob(seg(lt, 0.2, 0.45)));
 } });
 ```
 Keep 2D pills and labels off faces (y 1150-1250 over the torso, or top y 300 when the head is low in frame).
@@ -50,6 +58,8 @@ Keep 2D pills and labels off faces (y 1150-1250 over the torso, or top y 300 whe
 3D frames are heavy without a graphics card. On a normal computer with a GPU it renders at full quality. On a machine
 without one (or a cloud sandbox) render with `SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024' FPS=24` (≈2 s per frame,
 ~30 min for a 37 s short) and check with `sheet ... 1` (one frame per second) before the full render.
+For 16:9 add the stage params to the same software settings:
+`VID_W=1920 VID_H=1080 QS='&w=1920&h=1080&res=0.6&aa=0&shadow=1024'`.
 
 ## 6. QA pitfalls we've hit
 - A camera inside a light's glow cone washes the frame flat (cones are volumetric meshes): keep cameras out of them.

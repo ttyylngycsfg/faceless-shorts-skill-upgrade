@@ -3,7 +3,7 @@
 // 2D canvas, then draw 2D overlays (labels, pills). The camera moves in EVERY shot. Times come from the voice:
 // cut(i) = just before line i, Wd('word', i) = when that word is said.
 import * as THREE from 'three';
-import { ctx, W, H, clamp, lerp, seg, eo, eio, eob } from './core/lib.js';
+import { ctx, W, H, X, Y, clamp, lerp, seg, eo, eio, eob } from './core/lib.js';
 import { L, Wd, T } from './core/timing.js';
 import { camera } from './core/engine.js';
 import { Human } from './core/human.js';
@@ -22,7 +22,7 @@ export function buildShots(E) {
 
   // ── the world ──────────────────────────────────────────────────────────
   const K = SETS.kitchen(E), hero = new Human({}); hero.group.position.set(0.1, 0, -0.6); K.scene.add(hero.group);
-  const X = SETS.xrayStage(E), xh = new Human({}), xmat = SETS.xrayMaterial(); xh.setBodyMaterial(xmat); const I = SETS.insides(); xh.spine.add(I.group); X.scene.add(xh.group);
+  const XS = SETS.xrayStage(E), xh = new Human({}), xmat = SETS.xrayMaterial(); xh.setBodyMaterial(xmat); const I = SETS.insides(); xh.spine.add(I.group); XS.scene.add(xh.group);
   const VS = SETS.vessel(E);
   const CYAN = new THREE.Color('#4FD1E8'), RED = new THREE.Color('#FF3B3B');
   const chest = (h, k) => h.parts[0].scale.set(1 + 0.03 * k, 1 + 0.012 * k, 1 + 0.08 * k);          // inhale 0..1
@@ -45,7 +45,7 @@ export function buildShots(E) {
     add({ id: 'S02', at: st, note: 'medium shot orbit, timer 0:00 to 0:30', draw(lt, d, t, blit) {
       reset(); hero.pose({ head: [2, -6 + Math.sin(lt * 2) * 3, 0], lid: -0.15, look: [6, 0] }); chest(hero, 1); hero.group.position.y = Math.sin(lt * 3) * 0.003;
       const a = lerp(0.55, 0.2, eio(lt / d)); cam.position.set(0.1 + Math.sin(a) * 2.1, 1.45, -0.6 + Math.cos(a) * 2.1); cam.lookAt(0.1, 1.25, -0.6); kitchenRender(2.1); blit();
-      const s = Math.round(30 * clamp(lt / (d * 0.85))); pill(`0:${String(s).padStart(2, '0')}`, 540, 1180, eob(seg(lt, 0, 0.25)), '#FFD43B', 'rgba(12,14,20,0.8)', 74);
+      const s = Math.round(30 * clamp(lt / (d * 0.85))); pill(`0:${String(s).padStart(2, '0')}`, X(0.5), Y(1180 / 1920), eob(seg(lt, 0, 0.25)), '#FFD43B', 'rgba(12,14,20,0.8)', 74);
     } });
     cue(st, 'whoosh'); cue(st + 0.05, 'pop', { gain: 0.6 }); }
 
@@ -54,14 +54,14 @@ export function buildShots(E) {
   { const st = cut(2);
     add({ id: 'S03', at: st, note: 'x-ray chest, lungs full', draw(lt, d, t, blit) {
       reset(); lungs(1 + Math.sin(lt * 3) * 0.05); chest(xh, 1); xh.pose({ head: [4, -6, 0] });
-      cam.position.copy(lerpV(V3(0.55, 1.5, 1.6), V3(0.3, 1.42, 1.1), eio(lt / d))); cam.lookAt(0, 1.33, 0); E.render(X.scene, cam, { ...XLOOK, focus: cam.position.distanceTo(V3(0, 1.33, 0)) }); blit();
-      const [lx, ly] = screen(V3(0.1, 1.42, 0.05), cam); label('LUNGS: FULL', 760, 520, lx, ly, eob(seg(lt, 0.2, 0.45)));
+      cam.position.copy(lerpV(V3(0.55, 1.5, 1.6), V3(0.3, 1.42, 1.1), eio(lt / d))); cam.lookAt(0, 1.33, 0); E.render(XS.scene, cam, { ...XLOOK, focus: cam.position.distanceTo(V3(0, 1.33, 0)) }); blit();
+      const [lx, ly] = screen(V3(0.1, 1.42, 0.05), cam); label('LUNGS: FULL', X(760 / 1080), Y(520 / 1920), lx, ly, eob(seg(lt, 0.2, 0.45)));
     } });
     cue(st, 'whoosh'); cue(st + 0.25, 'pop', { gain: 0.5 }); }
   // … and your blood is still full of oxygen (macro, bright red cells)
   add({ id: 'S04', at: blood, note: 'blood vessel, bright red cells, OXYGEN pill', draw(lt, d, t, blit) {
     VS.update(t, -lt * 1.6, 0, 0); cam.position.set(0, 0, -lt * 1.6); cam.lookAt(0.15, -0.08, -lt * 1.6 - 5); E.render(VS.scene, cam, VLOOK); blit();
-    pill('OXYGEN ✓', 540, 330, eob(seg(lt, 0.15, 0.4)), '#7CF29A');
+    pill('OXYGEN ✓', X(0.5), Y(330 / 1920), eob(seg(lt, 0.15, 0.4)), '#7CF29A');
   } });
   cue(blood, 'whoosh'); cue(blood, 'slide', { dur: cut(3) - blood, gain: 0.5 });
 
@@ -70,7 +70,7 @@ export function buildShots(E) {
     add({ id: 'S05', at: st, note: 'CO2 bubbles fill the vessel, cells darken', draw(lt, d, t, blit) {
       const k = eio(clamp(lt / d)); VS.update(t, -lt * 1.2, 0.15 + 0.85 * k, 0.45 * k);
       cam.position.set(Math.sin(lt) * 0.1, 0, -lt * 1.2); cam.lookAt(0.1, -0.05, -lt * 1.2 - 5); E.render(VS.scene, cam, VLOOK); blit();
-      pill('CO₂ ↑', 540, 330, eob(seg(lt, 0.1, 0.35)) * (1 + 0.06 * Math.sin(lt * 8)), '#C9D6DD');
+      pill('CO₂ ↑', X(0.5), Y(330 / 1920), eob(seg(lt, 0.1, 0.35)) * (1 + 0.06 * Math.sin(lt * 8)), '#C9D6DD');
     } });
     cue(st, 'whoosh'); cue(st + 0.1, 'bubbles', { dur: cut(4) - st }); }
 
@@ -79,8 +79,8 @@ export function buildShots(E) {
     add({ id: 'S06', at: st, note: 'x-ray body pulses red: CO2 alarm', draw(lt, d, t, blit) {
       reset(); chest(xh, 1); lungs(1); const p = 0.5 + 0.5 * Math.sin(lt * 7); xmat.uniforms.uCol.value.copy(CYAN).lerp(RED, clamp(lt / 0.8) * (0.55 + 0.45 * p));
       xh.pose({ head: [-4, 10 * Math.sin(lt * 1.3), 0], spine: [0, 0, Math.sin(lt * 9) * 1.2], lid: -0.4 });
-      cam.position.copy(lerpV(V3(-0.4, 1.6, 1.9), V3(-0.15, 1.6, 1.25), eio(lt / d))); cam.lookAt(0, 1.45, 0); E.render(X.scene, cam, { ...XLOOK, bloom: 0.75, focus: cam.position.distanceTo(V3(0, 1.45, 0)) }); blit();
-      pill('CO₂ ALARM', 540, 1200, eob(seg(lt, 0.2, 0.45)), '#FF5A5A');
+      cam.position.copy(lerpV(V3(-0.4, 1.6, 1.9), V3(-0.15, 1.6, 1.25), eio(lt / d))); cam.lookAt(0, 1.45, 0); E.render(XS.scene, cam, { ...XLOOK, bloom: 0.75, focus: cam.position.distanceTo(V3(0, 1.45, 0)) }); blit();
+      pill('CO₂ ALARM', X(0.5), Y(1200 / 1920), eob(seg(lt, 0.2, 0.45)), '#FF5A5A');
     } });
     cue(st, 'whoosh'); cue(st + 0.2, 'alarm', { dur: cut(5) - st - 0.2 }); }
 
@@ -89,8 +89,8 @@ export function buildShots(E) {
     add({ id: 'S07', at: st, note: 'diaphragm spasms: lungs jerk, body jolts', draw(lt, d, t, blit) {
       reset(); const j = twitch(lt); chest(xh, 1 + j * 0.8); lungs(1 + j * 1.2); xmat.uniforms.uCol.value.copy(CYAN).lerp(RED, 0.25);
       xh.pose({ spine: [6 * j, 0, 0], head: [4 * j, -15, 0], lid: -0.3 });
-      cam.position.copy(lerpV(V3(1.25, 1.35, 1.05), V3(0.95, 1.3, 0.8), eio(lt / d))); cam.lookAt(0, 1.25, 0); E.render(X.scene, cam, { ...XLOOK, focus: cam.position.distanceTo(V3(0, 1.25, 0)) }); blit();
-      const [lx, ly] = screen(V3(0.02, 1.2, 0.08), cam); label('DIAPHRAGM', 330, 1150, lx, ly, eob(seg(lt, 0.3, 0.55)));
+      cam.position.copy(lerpV(V3(1.25, 1.35, 1.05), V3(0.95, 1.3, 0.8), eio(lt / d))); cam.lookAt(0, 1.25, 0); E.render(XS.scene, cam, { ...XLOOK, focus: cam.position.distanceTo(V3(0, 1.25, 0)) }); blit();
+      const [lx, ly] = screen(V3(0.02, 1.2, 0.08), cam); label('DIAPHRAGM', X(330 / 1080), Y(1150 / 1920), lx, ly, eob(seg(lt, 0.3, 0.55)));
     } });
     cue(st, 'whoosh'); for (let k = 0; st + 0.25 + k * P < cut(6); k++) cue(st + 0.25 + k * P, 'thud', { gain: 0.45 }); }
 
@@ -99,8 +99,8 @@ export function buildShots(E) {
     const pulse = (lt) => beats.reduce((a, b) => Math.max(a, lt >= b ? Math.exp(-(lt - b) * 9) : 0), 0);
     add({ id: 'S08', at: st, note: 'heart close-up, beats slow down', draw(lt, d, t, blit) {
       reset(); chest(xh, 1); lungs(1); const p = pulse(lt); I.heart.scale.setScalar(1 + p * 0.16); I.heart.material.emissiveIntensity = 0.18 + p * 0.8;
-      const H0 = V3(0.025, 1.41, 0.07); cam.position.copy(lerpV(V3(0.25, 1.48, 0.62), V3(0.12, 1.44, 0.42), eio(lt / d))); cam.lookAt(H0); E.render(X.scene, cam, { ...XLOOK, bloom: 0.6, focus: cam.position.distanceTo(H0), aperture: 0.004 }); blit();
-      pill('HEART RATE ↓', 540, 330, eob(seg(lt, 0.2, 0.45)), '#FF8A8A');
+      const H0 = V3(0.025, 1.41, 0.07); cam.position.copy(lerpV(V3(0.25, 1.48, 0.62), V3(0.12, 1.44, 0.42), eio(lt / d))); cam.lookAt(H0); E.render(XS.scene, cam, { ...XLOOK, bloom: 0.6, focus: cam.position.distanceTo(H0), aperture: 0.004 }); blit();
+      pill('HEART RATE ↓', X(0.5), Y(330 / 1920), eob(seg(lt, 0.2, 0.45)), '#FF8A8A');
     } });
     cue(st, 'whoosh'); beats.forEach((b) => cue(st + b, 'heartbeat')); }
 
@@ -118,8 +118,8 @@ export function buildShots(E) {
   { const st = cut(8), br = Wd('breathing', 8) - st;
     add({ id: 'S10', at: st, note: 'from black: lungs inflate by themselves', draw(lt, d, t, blit) {
       reset(); const on = seg(lt, 0.3, br), cyc = lt > br ? 0.5 - 0.5 * Math.cos((lt - br) * 3.2) : 0; lungs(0.2 + cyc * 1.1); chest(xh, cyc); xh.pose({ head: [10, 0, 4], lid: 1 });
-      cam.position.copy(lerpV(V3(0, 1.4, 1.4), V3(0.05, 1.38, 1.05), eio(lt / d))); cam.lookAt(0, 1.33, 0); E.render(X.scene, cam, { ...XLOOK, exposure: 0.15 + 0.85 * on, focus: cam.position.distanceTo(V3(0, 1.33, 0)) }); blit();
-      label('AUTOMATIC', 780, 560, ...screen(V3(0.1, 1.4, 0.05), cam), lt > br ? eob(seg(lt, br, br + 0.3)) : 0);
+      cam.position.copy(lerpV(V3(0, 1.4, 1.4), V3(0.05, 1.38, 1.05), eio(lt / d))); cam.lookAt(0, 1.33, 0); E.render(XS.scene, cam, { ...XLOOK, exposure: 0.15 + 0.85 * on, focus: cam.position.distanceTo(V3(0, 1.33, 0)) }); blit();
+      label('AUTOMATIC', X(780 / 1080), Y(560 / 1920), ...screen(V3(0.1, 1.4, 0.05), cam), lt > br ? eob(seg(lt, br, br + 0.3)) : 0);
     } });
     cue(st + br, 'inhale', { dur: 1.0 }); cue(st + br + 1.6, 'inhale', { dur: 1.0, gain: 0.7 }); }
 
@@ -128,7 +128,7 @@ export function buildShots(E) {
     add({ id: 'S11', at: st, note: 'hero looks at camera, warning sign', draw(lt, d, t, blit) {
       reset(); hero.pose({ head: [-2, 0, 0], lid: 0.05, look: [0, 0] }); chest(hero, 0.3);
       cam.position.copy(lerpV(V3(0.0, 1.62, 0.9), V3(0.05, 1.64, 0.55), eio(lt / d))); cam.lookAt(0.1, 1.6, -0.6); kitchenRender(cam.position.distanceTo(FACE)); blit();
-      warning(540, 1150, eob(seg(lt, 0.25, 0.55)) * 0.95);
+      warning(X(0.5), Y(1150 / 1920), eob(seg(lt, 0.25, 0.55)) * 0.95);
     } });
     cue(st, 'whoosh'); cue(st + 0.25, 'slam', { gain: 0.7 }); }
 
