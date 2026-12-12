@@ -1,6 +1,6 @@
 // Night File: the COMPONENT ZOO. Unsolved mysteries and creepy facts: dark rooms with ONE light source, faceless
 // silhouettes rim-lit in red (the person the story is about glows solid red), case files, typewriter dates, film grain.
-import { ctx, W, H, TAU, lerp, clamp, rnd, rr, circle, ell, line } from './lib.js';
+import { ctx, W, H, X, Y, U, TAU, lerp, clamp, rnd, rr, circle, ell, line } from './lib.js';
 
 export const P = {
   void: '#0A0C11', room: '#151A24', mid: '#1F2633', light: '#2B3343', beam: '#F1D9A6', red: '#E4322B', redDeep: '#8E1D1A',
@@ -40,11 +40,11 @@ export function figure(o) {
 export function beam(x, y, topW, botW, fy, a = 0.22) {
   const g = ctx.createLinearGradient(0, y, 0, fy); g.addColorStop(0, `rgba(241,217,166,${a})`); g.addColorStop(1, 'rgba(241,217,166,0)');
   ctx.beginPath(); ctx.moveTo(x - topW / 2, y); ctx.lineTo(x + topW / 2, y); ctx.lineTo(x + botW / 2, fy); ctx.lineTo(x - botW / 2, fy); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
-  ell(x, fy, botW * 0.45, 40, `rgba(241,217,166,${a * 0.6})`);
+  ell(x, fy, botW * 0.45, 40 * U(), `rgba(241,217,166,${a * 0.6})`);
 }
 /** one-point-perspective corridor with doors and one ceiling light. o = { light: 0..1 flicker, doorOpen: 0..1 (last door) } */
 export function corridor(o = {}) {
-  const L = o.light ?? 1, vx = 540, vy = 760, bw = 300, bh = 420;
+  const L = o.light ?? 1, vx = W / 2, vy = Y(760 / 1920), bw = 300 * U(), bh = 420 * U();
   ctx.fillStyle = P.void; ctx.fillRect(-300, -300, W + 600, H + 600);
   const poly = (pts, c) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
   poly([[-300, -300], [vx - bw / 2, vy - bh / 2], [vx - bw / 2, vy + bh / 2], [-300, H + 300]], P.room);
@@ -52,8 +52,8 @@ export function corridor(o = {}) {
   poly([[-300, H + 300], [vx - bw / 2, vy + bh / 2], [vx + bw / 2, vy + bh / 2], [W + 300, H + 300]], P.mid);
   poly([[-300, -300], [vx - bw / 2, vy - bh / 2], [vx + bw / 2, vy - bh / 2], [W + 300, -300]], '#10141C');
   ctx.fillStyle = P.light; ctx.fillRect(vx - bw / 2, vy - bh / 2, bw, bh);
-  rr(vx - 60, vy - 80, 120, 280, 6); ctx.fillStyle = o.doorOpen ? '#000' : '#232A38'; ctx.fill();
-  if (o.doorOpen) { ctx.save(); ctx.globalAlpha = o.doorOpen; rr(vx - 60, vy - 80, 120, 280, 6); ctx.fillStyle = P.redDeep; ctx.fill(); ctx.restore(); }
+  rr(vx - 60 * U(), vy - 80 * U(), 120 * U(), 280 * U(), 6 * U()); ctx.fillStyle = o.doorOpen ? '#000' : '#232A38'; ctx.fill();
+  if (o.doorOpen) { ctx.save(); ctx.globalAlpha = o.doorOpen; rr(vx - 60 * U(), vy - 80 * U(), 120 * U(), 280 * U(), 6 * U()); ctx.fillStyle = P.redDeep; ctx.fill(); ctx.restore(); }
   for (const [s, k] of [[-1, 0.25], [-1, 0.6], [1, 0.4]]) {                       // side doors
     const x1 = lerp(s < 0 ? -300 : W + 300, vx + s * bw / 2, k), x2 = lerp(s < 0 ? -300 : W + 300, vx + s * bw / 2, k + 0.12);
     const yT = (x) => lerp(-300, vy - bh / 2, Math.abs(x - (s < 0 ? -300 : W + 300)) / Math.abs(vx + s * bw / 2 - (s < 0 ? -300 : W + 300)));
@@ -61,27 +61,27 @@ export function corridor(o = {}) {
     const t1 = lerp(yT(x1), yB(x1), 0.25), b1 = yB(x1) - 4, t2 = lerp(yT(x2), yB(x2), 0.25), b2 = yB(x2) - 4;
     poly([[x1, t1], [x2, t2], [x2, b2], [x1, b1]], '#0E121A');
   }
-  if (L > 0) { beam(vx, 260, 70, 760, 1500, 0.2 * L); rr(vx - 70, 250, 140, 18, 8); ctx.fillStyle = `rgba(241,217,166,${0.9 * L})`; ctx.fill(); }
+  if (L > 0) { beam(vx, Y(260 / 1920), 70 * U(), 760 * U(), Y(1500 / 1920), 0.2 * L); rr(vx - 70 * U(), Y(250 / 1920), 140 * U(), 18 * U(), 8 * U()); ctx.fillStyle = `rgba(241,217,166,${0.9 * L})`; ctx.fill(); }
 }
 /** a house at night with ONE lit window, a streetlight, trees. o = { lit: 0..1 window, moon } */
 export function houseNight(o = {}) {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B0F1A'); g.addColorStop(1, '#151B28'); ctx.fillStyle = g; ctx.fillRect(-300, -300, W + 600, H + 600);
-  circle(820, 330, 70, '#D9D4C4'); circle(845, 315, 64, '#0D111C');
-  for (let i = 0; i < 6; i++) { const x = rnd(i) * W; ctx.beginPath(); ctx.moveTo(x - 90, 1250); ctx.lineTo(x, 900 - rnd(i + 3) * 200); ctx.lineTo(x + 90, 1250); ctx.fillStyle = '#0A0D14'; ctx.fill(); }
-  ctx.fillStyle = '#0E121B'; ctx.fillRect(-300, 1250, W + 600, H); ctx.beginPath(); ctx.moveTo(180, 820); ctx.lineTo(540, 560); ctx.lineTo(900, 820); ctx.closePath(); ctx.fillStyle = '#1A2030'; ctx.fill();
-  ctx.fillStyle = '#161B27'; ctx.fillRect(220, 820, 640, 440);
-  for (const [x, y, lit] of [[300, 900, 0], [640, 900, o.lit ?? 1], [300, 1080, 0]]) { rr(x, y, 140, 120, 4); ctx.fillStyle = lit ? `rgba(241,200,120,${0.25 + 0.75 * lit})` : '#0C1018'; ctx.fill(); if (lit) { ctx.save(); ctx.shadowColor = '#F1C878'; ctx.shadowBlur = 60 * lit; ctx.fill(); ctx.restore(); ctx.fillStyle = '#161B27'; ctx.fillRect(x + 66, y, 8, 120); } }
-  rr(500, 1100, 110, 160, 4); ctx.fillStyle = '#0C1018'; ctx.fill();
-  line([[960, 1300], [960, 700], [880, 680]], '#2A3140', 14); beam(880, 690, 40, 420, 1300, 0.18);
+  circle(X(820 / 1080), Y(330 / 1920), 70 * U(), '#D9D4C4'); circle(X(845 / 1080), Y(315 / 1920), 64 * U(), '#0D111C');
+  for (let i = 0; i < 6; i++) { const x = rnd(i) * W, tw = 90 * U(); ctx.beginPath(); ctx.moveTo(x - tw, Y(1250 / 1920)); ctx.lineTo(x, Y(900 / 1920) - rnd(i + 3) * 200 * U()); ctx.lineTo(x + tw, Y(1250 / 1920)); ctx.fillStyle = '#0A0D14'; ctx.fill(); }
+  ctx.fillStyle = '#0E121B'; ctx.fillRect(-300, Y(1250 / 1920), W + 600, H); ctx.beginPath(); ctx.moveTo(X(180 / 1080), Y(820 / 1920)); ctx.lineTo(X(0.5), Y(560 / 1920)); ctx.lineTo(X(900 / 1080), Y(820 / 1920)); ctx.closePath(); ctx.fillStyle = '#1A2030'; ctx.fill();
+  ctx.fillStyle = '#161B27'; ctx.fillRect(X(220 / 1080), Y(820 / 1920), 640 * U(), 440 * U());
+  for (const [fx, fy, lit] of [[300 / 1080, 900 / 1920, 0], [640 / 1080, 900 / 1920, o.lit ?? 1], [300 / 1080, 1080 / 1920, 0]]) { const x = X(fx), y = Y(fy); rr(x, y, 140 * U(), 120 * U(), 4 * U()); ctx.fillStyle = lit ? `rgba(241,200,120,${0.25 + 0.75 * lit})` : '#0C1018'; ctx.fill(); if (lit) { ctx.save(); ctx.shadowColor = '#F1C878'; ctx.shadowBlur = 60 * U() * lit; ctx.fill(); ctx.restore(); ctx.fillStyle = '#161B27'; ctx.fillRect(x + 66 * U(), y, 8 * U(), 120 * U()); } }
+  rr(X(500 / 1080), Y(1100 / 1920), 110 * U(), 160 * U(), 4 * U()); ctx.fillStyle = '#0C1018'; ctx.fill();
+  line([[X(960 / 1080), Y(1300 / 1920)], [X(960 / 1080), Y(700 / 1920)], [X(880 / 1080), Y(680 / 1920)]], '#2A3140', Math.max(2, 14 * U())); beam(X(880 / 1080), Y(690 / 1920), 40 * U(), 420 * U(), Y(1300 / 1920), 0.18);
 }
 /** corkboard case wall: pinned photos and red string. o = { strings: 0..1 drawn } */
 export function caseWall(o = {}) {
   ctx.fillStyle = P.cork; ctx.fillRect(-300, -300, W + 600, H + 600);
   for (let i = 0; i < 400; i++) { ctx.fillStyle = `rgba(0,0,0,${0.12 + rnd(i) * 0.15})`; ctx.fillRect(rnd(i + 1) * W, rnd(i + 2) * H, 4, 4); }
-  const pins = [[260, 420], [780, 360], [540, 820], [230, 1120], [830, 1080]];
-  const k = o.strings ?? 1; ctx.strokeStyle = P.red; ctx.lineWidth = 6;
+  const pins = [[260, 420], [780, 360], [540, 820], [230, 1120], [830, 1080]].map(([px, py]) => [X(px / 1080), Y(py / 1920)]);
+  const k = o.strings ?? 1; ctx.strokeStyle = P.red; ctx.lineWidth = Math.max(2, 6 * U());
   [[0, 2], [1, 2], [2, 3], [2, 4], [0, 1]].forEach(([a, b], i) => { const p = clamp(k * 5 - i); if (p <= 0) return; ctx.beginPath(); ctx.moveTo(...pins[a]); ctx.lineTo(lerp(pins[a][0], pins[b][0], p), lerp(pins[a][1], pins[b][1], p)); ctx.stroke(); });
-  pins.forEach(([x, y], i) => { polaroid(x, y + 120, 0.9, (rnd(i) - 0.5) * 0.2, i === 2 ? 'glow' : 'dark'); circle(x, y, 14, P.red); });
+  pins.forEach(([x, y], i) => { polaroid(x, y + 120 * U(), 0.9 * U(), (rnd(i) - 0.5) * 0.2, i === 2 ? 'glow' : 'dark'); circle(x, y, 14 * U(), P.red); });
 }
 
 // ═════════════════════════ PROPS & GRAPHICS ═════════════════════════
@@ -120,32 +120,33 @@ export function cassette(x, y, s = 1, spin = 0) {
 /** yellow evidence marker tent with a number */
 export function marker(x, y, s, n) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(-60, 0); ctx.lineTo(-40, -110); ctx.lineTo(40, -110); ctx.lineTo(60, 0); ctx.closePath(); ctx.fillStyle = P.tape; ctx.fill(); ctx.font = '900 70px Inter'; ctx.fillStyle = P.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), 0, -52); ctx.restore(); }
 /** hand-drawn red circle around (x, y); p 0..1 draws it on */
-export function redCircle(x, y, rx, ry, p = 1) { if (p <= 0) return; ctx.beginPath(); for (let i = 0; i <= 60 * p; i++) { const a = -1.9 + i / 60 * (TAU + 0.5), k = 1 + 0.05 * Math.sin(i * 0.7); const px = x + Math.cos(a) * rx * k, py = y + Math.sin(a) * ry * k; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.strokeStyle = P.red; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.stroke(); }
+export function redCircle(x, y, rx, ry, p = 1) { if (p <= 0) return; ctx.beginPath(); for (let i = 0; i <= 60 * p; i++) { const a = -1.9 + i / 60 * (TAU + 0.5), k = 1 + 0.05 * Math.sin(i * 0.7); const px = x + Math.cos(a) * rx * k, py = y + Math.sin(a) * ry * k; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.strokeStyle = P.red; ctx.lineWidth = Math.max(2, 10 * U()); ctx.lineCap = 'round'; ctx.stroke(); }
 /** typewriter date stamp, lower-left; p 0..1 types it on (with a cursor) */
-export function dateStamp(line1, line2, p = 1, x = 90, y = 1240) {
-  const n1 = Math.floor(line1.length * clamp(p * 1.6)), n2 = Math.floor(line2.length * clamp(p * 1.6 - 0.6));
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 12;
-  ctx.font = `700 92px ${MONO}`; ctx.fillStyle = P.cream; ctx.fillText(line1.slice(0, n1), x, y);
-  ctx.font = `700 56px ${MONO}`; ctx.fillStyle = P.red; ctx.fillText(line2.slice(0, n2), x, y + 76);
-  ctx.shadowBlur = 0; if (p < 1 && Math.floor(p * 20) % 2 === 0) { ctx.fillStyle = P.cream; ctx.fillRect(x + (n2 ? ctx.measureText(line2.slice(0, n2)).width : (ctx.font = `700 92px ${MONO}`, ctx.measureText(line1.slice(0, n1)).width)) + 6, y + (n2 ? 18 : -56), 26, n2 ? 46 : 64); }
+export function dateStamp(line1, line2, p = 1, x = X(90 / 1080), y = Y(1240 / 1920)) {
+  const u = U(), n1 = Math.floor(line1.length * clamp(p * 1.6)), n2 = Math.floor(line2.length * clamp(p * 1.6 - 0.6));
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 12 * u;
+  ctx.font = `700 ${92 * u}px ${MONO}`; ctx.fillStyle = P.cream; ctx.fillText(line1.slice(0, n1), x, y);
+  ctx.font = `700 ${56 * u}px ${MONO}`; ctx.fillStyle = P.red; ctx.fillText(line2.slice(0, n2), x, y + 76 * u);
+  ctx.shadowBlur = 0; if (p < 1 && Math.floor(p * 20) % 2 === 0) { ctx.fillStyle = P.cream; ctx.fillRect(x + (n2 ? ctx.measureText(line2.slice(0, n2)).width : (ctx.font = `700 ${92 * u}px ${MONO}`, ctx.measureText(line1.slice(0, n1)).width)) + 6 * u, y + (n2 ? 18 * u : -56 * u), 26 * u, n2 ? 46 * u : 64 * u); }
 }
 /** black redaction bars over text lines (for "the file says…") */
-export function redacted(x, y, widths, p = 1) { widths.forEach((w, i) => { ctx.fillStyle = P.ink; ctx.fillRect(x, y + i * 60, w * clamp(p * 2 - i * 0.3), 36); }); }
+export function redacted(x, y, widths, p = 1) { const u = U(); widths.forEach((w, i) => { ctx.fillStyle = P.ink; ctx.fillRect(x, y + i * 60 * u, w * u * clamp(p * 2 - i * 0.3), 36 * u); }); }
 
 // ═════════════════════════ FILM LOOK (call last, before captions) ═════════════════════════
 export function filmLook(t, vign = 0.75) {
-  const g = ctx.createRadialGradient(540, 900, 300, 540, 960, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${vign})`);
+  const g = ctx.createRadialGradient(W / 2, H * 0.469, 300 * U(), W / 2, H / 2, Math.max(W, H) * 0.65); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${vign})`);
   ctx.fillStyle = g; ctx.fillRect(-300, -300, W + 600, H + 600);
   const f = Math.floor(t * 24); for (let i = 0; i < 900; i++) { ctx.fillStyle = rnd(i + f * 13) > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)'; ctx.fillRect(rnd(i * 3 + f) * W, rnd(i * 7 + f * 2) * H, 3, 3); }
 }
 
 // ═════════════════════════ CAPTION LOOK ═════════════════════════
-export const CAPLOOK = { font: `700 86px ${MONO}`, y: 1560, maxW: 940, fg: P.cream, hi: P.red };
+export const CAPLOOK = { size: 86, y: 1560, maxW: 940, fg: P.cream, hi: P.red };
 export function captionMono(words, x, y, sc = 1, look = CAPLOOK) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.font = look.font; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  const sp = 30, ws = words.map((w) => ctx.measureText(w.txt).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
-  const fit = Math.min(1, (look.maxW || 960) / tw); ctx.scale(fit, fit);
-  ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = 18; let cx = -tw / 2;
-  words.forEach((w, i) => { ctx.fillStyle = w.hi ? look.hi : look.fg; ctx.fillText(w.txt, cx, 0); cx += ws[i] + sp; });
+  const size = (look.size || 86) * U(), maxW = (look.maxW || 940) * (W / 1080);
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.font = `700 ${size}px ${MONO}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const sp = size * 0.35, ws = words.map((w) => ctx.measureText(w.txt).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
+  const fit = Math.min(1, maxW / tw); ctx.scale(fit, fit);
+  ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = Math.max(2, 18 * U()); let cx = -tw / 2;
+  words.forEach((w, i) => { ctx.fillStyle = w.active || w.hi ? look.hi : w.dim ? 'rgba(234,227,210,0.45)' : look.fg; ctx.fillText(w.txt, cx, 0); cx += ws[i] + sp; });
   ctx.restore();
 }

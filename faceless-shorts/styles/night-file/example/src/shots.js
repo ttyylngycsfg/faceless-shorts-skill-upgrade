@@ -1,7 +1,7 @@
 // THE MAN WHO JUMPED OUT OF A PLANE (D.B. Cooper, 1971) : the shot list (Night File 3D example).
 // Faceless people: witnesses are dark with a red rim, the subject glows solid red. Slow camera, one light per scene.
 import * as THREE from 'three';
-import { ctx, setCtx, W, H, clamp, lerp, seg, eo, eio, eob, rr } from './core/lib.js';
+import { ctx, setCtx, W, H, X, Y, U, clamp, lerp, seg, eo, eio, eob, rr } from './core/lib.js';
 import { L, Wd, T } from './core/timing.js';
 import { camera } from './core/engine.js';
 import { Human } from './core/human.js';
@@ -12,7 +12,7 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z), lerpV = (a, b, k) => a.clone
 const NIGHT = { exposure: 1.25, bloom: 0.85, bloomThreshold: 0.55, vignette: 0.6, grain: 0.05, warm: 0 };
 /** paper insert (ticket / note) drawn in 2D */
 function paper(x, y, w, h, rot, lines, sc = 1) {
-  if (sc <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 40;
+  if (sc <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = Math.max(2, 40 * U());
   rr(-w / 2, -h / 2, w, h, 6); ctx.fillStyle = K.P.paper; ctx.fill(); ctx.shadowBlur = 0; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   lines.forEach(([txt, size, col, dy]) => { ctx.font = `700 ${size}px FreeMono`; ctx.fillStyle = col || K.P.ink; ctx.fillText(txt, -w / 2 + 40, -h / 2 + dy); });
   ctx.restore();
@@ -33,7 +33,7 @@ export function buildShots(E) {
   // 1 · the date types on over the dark cabin
   add({ id: 'S01', at: 0, note: 'cabin from the front, date types on', draw(lt, d, t, blit) {
     hideAll(); cam.position.copy(lerpV(V3(0.3, 1.55, 1.8), V3(0.15, 1.5, 0.6), eio(lt / d))); cam.lookAt(0, 1.1, -10); render(C.scene, V3(0, 1, -5)); blit();
-    K.dateStamp('NOV 24, 1971', 'FLIGHT 305 · PORTLAND', clamp(lt / 1.6), 80, 300);
+    K.dateStamp('NOV 24, 1971', 'FLIGHT 305 · PORTLAND', clamp(lt / 1.6), X(80 / 1080), Y(300 / 1920));
   } });
   cue(0.3, 'tock', { gain: 0.4 });
 
@@ -49,8 +49,8 @@ export function buildShots(E) {
   { const st = cut(2), nm = Wd('cooper', 2) - st;
     add({ id: 'S03', at: st, note: 'paper ticket insert, name circled', draw(lt, d, t, blit) {
       hideAll(); cooper.group.visible = true; sit(cooper, 0.55, -10.1); cam.position.set(0.1, 1.4, -6.5); cam.lookAt(0.5, 0.9, -10); render(C.scene, V3(0, 1, -2), { aperture: 0.01, maxblur: 0.014 }); blit();
-      const k = eo(clamp(lt / 0.5)); paper(540, lerp(1100, 860, k), 820, 460, -0.04, [['NORTHWEST ORIENT AIRLINES', 34, K.P.redDeep, 70], ['FLIGHT 305  PDX → SEA', 40, null, 140], ['PASSENGER:', 34, '#6A6458', 230], ['DAN COOPER', 74, null, 320], ['ONE WAY · CASH', 34, '#6A6458', 400]], k);
-      if (lt > nm) K.redCircle(540 - 410 + 40 + 190, lerp(1100, 860, k) - 230 + 300, 230, 70, seg(lt, nm, nm + 0.5));
+      const k = eo(clamp(lt / 0.5)); paper(X(0.5), Y(lerp(1100, 860, k) / 1920), 820, 460, -0.04, [['NORTHWEST ORIENT AIRLINES', 34, K.P.redDeep, 70], ['FLIGHT 305  PDX → SEA', 40, null, 140], ['PASSENGER:', 34, '#6A6458', 230], ['DAN COOPER', 74, null, 320], ['ONE WAY · CASH', 34, '#6A6458', 400]], k * U());
+      if (lt > nm) K.redCircle(X(360 / 1080), Y(lerp(1100, 860, k) / 1920) + 70 * U(), 230 * U(), 70 * U(), seg(lt, nm, nm + 0.5));
     } });
     cue(st, 'whoosh', { gain: 0.5 }); cue(st + nm, 'slide', { dur: 0.5, gain: 0.4 }); }
 
@@ -60,7 +60,7 @@ export function buildShots(E) {
       hideAll(); cooper.group.visible = crew.group.visible = true; sit(cooper, 0.55, -10.1);
       crew.group.position.set(-0.05, 0, lerp(-8.4, -9.4, eo(clamp(lt / 1.2)))); crew.group.rotation.y = Math.PI * 0.9; crew.pose({ shR: [40, 0, 10], elR: 40, head: [10, 30, 0] });
       cam.position.copy(lerpV(V3(-0.9, 1.6, -6.8), V3(-0.7, 1.55, -7.6), eio(lt / d))); cam.lookAt(0.3, 1.0, -10); render(C.scene, V3(0.3, 1, -9.8)); blit();
-      if (lt > nt) paper(540, 520, 560, 300, 0.06, [['TO THE STEWARDESS:', 32, K.P.redDeep, 70], ['████████████████', 34, null, 140], ['████████  ███████', 34, null, 200], ['██████', 34, null, 260]], eob(seg(lt, nt, nt + 0.3)));
+      if (lt > nt) paper(X(0.5), Y(520 / 1920), 560, 300, 0.06, [['TO THE STEWARDESS:', 32, K.P.redDeep, 70], ['████████████████', 34, null, 140], ['████████  ███████', 34, null, 200], ['██████', 34, null, 260]], eob(seg(lt, nt, nt + 0.3)) * U());
     } });
     cue(st, 'whoosh', { gain: 0.5 }); cue(st + nt, 'pop', { gain: 0.4 }); }
 
@@ -68,8 +68,8 @@ export function buildShots(E) {
   { const st = cut(4), pc = Wd('parachutes', 4) - st;
     add({ id: 'S05', at: st, note: 'case file: the demands type on', draw(lt, d, t, blit) {
       hideAll(); cam.position.set(0, 1.5, -2); cam.lookAt(0, 1.1, -12); render(C.scene, V3(0, 1, 0), { aperture: 0.012, maxblur: 0.016, exposure: 0.9 }); blit();
-      K.caseFile(540, 820, 1.25, 'CASE NO. 71-305', 0, -0.03);
-      K.dateStamp('$200,000', '4 PARACHUTES', lt > pc ? 1 : clamp(lt / 1.2) * 0.62, 250, 1000);
+      K.caseFile(X(0.5), Y(820 / 1920), 1.25 * U(), 'CASE NO. 71-305', 0, -0.03);
+      K.dateStamp('$200,000', '4 PARACHUTES', lt > pc ? 1 : clamp(lt / 1.2) * 0.62, X(250 / 1080), Y(1000 / 1920));
     } });
     cue(st, 'whoosh', { gain: 0.5 }); cue(st + 0.2, 'tock', { gain: 0.4 }); cue(st + pc, 'tock', { gain: 0.4 }); }
 
@@ -78,7 +78,7 @@ export function buildShots(E) {
     add({ id: 'S06', at: st, note: 'passengers vanish one by one; the subject stays', draw(lt, d, t, blit) {
       hideAll(); cooper.group.visible = true; sit(cooper, 0.55, -10.1); seated.forEach((h, i) => (h.group.visible = lt < 0.4 + i * (d - 0.6) / 6));
       cam.position.copy(lerpV(V3(0.0, 1.7, 1.2), V3(0.0, 1.6, -1.5), eio(lt / d))); cam.lookAt(0.2, 1.0, -10); render(C.scene, V3(0.5, 1, -10)); blit();
-      K.dateStamp('SEATTLE', '7:40 P.M.', clamp(lt / 1.2), 80, 300);
+      K.dateStamp('SEATTLE', '7:40 P.M.', clamp(lt / 1.2), X(80 / 1080), Y(300 / 1920));
     } });
     cue(st, 'whoosh', { gain: 0.5 }); for (let i = 0; i < 6; i++) cue(st + 0.4 + i * (cut(6) - st - 0.6) / 6, 'tock', { gain: 0.25 }); }
 
@@ -113,8 +113,8 @@ export function buildShots(E) {
   { const st = cut(9), cs = Wd('cash', 9) - st;
     add({ id: 'S10', at: st, note: 'case wall, 1980 date, red circle', draw(lt, d, t, blit) {
       cam.position.copy(lerpV(V3(0.4, 0.3, 9.5), V3(0.2, 0.2, 7.2), eio(lt / d))); cam.lookAt(0, 0.2, 0); render(CW.scene, V3(0, 0.2, 0), { bloom: 0.4 }); blit();
-      K.dateStamp('FEB 10, 1980', 'COLUMBIA RIVER · $5,800', clamp(lt / 1.6), 80, 300);
-      if (lt > cs) K.redCircle(540, 1000, 300, 230, seg(lt, cs, cs + 0.6));
+      K.dateStamp('FEB 10, 1980', 'COLUMBIA RIVER · $5,800', clamp(lt / 1.6), X(80 / 1080), Y(300 / 1920));
+      if (lt > cs) K.redCircle(X(0.5), Y(1000 / 1920), 300 * U(), 230 * U(), seg(lt, cs, cs + 0.6));
     } });
     cue(st, 'whoosh', { gain: 0.5 }); cue(st + 0.2, 'tock', { gain: 0.35 }); }
 
@@ -122,7 +122,7 @@ export function buildShots(E) {
   { const st = cut(10), ms = Wd('missing', 10) - st;
     add({ id: 'S11', at: st, note: 'case file slams down, UNSOLVED stamp', draw(lt, d, t, blit) {
       cam.position.set(0.1, 0.1, 6.5); cam.lookAt(0, 0.1, 0); render(CW.scene, V3(0, 0, 0), { bloom: 0.4, aperture: 0.01, maxblur: 0.014, exposure: 0.9 }); blit();
-      K.caseFile(540, lerp(1500, 860, eob(seg(lt, 0, 0.45))), 1.3, 'CASE NO. 71-305', lt > ms ? seg(lt, ms, ms + 0.25) : 0, -0.04);
+      K.caseFile(X(0.5), Y(lerp(1500, 860, eob(seg(lt, 0, 0.45))) / 1920), 1.3 * U(), 'CASE NO. 71-305', lt > ms ? seg(lt, ms, ms + 0.25) : 0, -0.04);
     } });
     cue(st, 'whoosh', { gain: 0.6 }); cue(st + 0.4, 'thud', { gain: 0.5 }); cue(st + ms, 'slam'); }
 

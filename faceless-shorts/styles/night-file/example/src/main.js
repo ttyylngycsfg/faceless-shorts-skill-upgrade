@@ -1,13 +1,18 @@
 // Boot: fonts → script + timing → 3D engine + sets → captions → shots. draw(t) renders film time t (pure function of t):
 // the shot renders its 3D frame into the hidden WebGL canvas, which is copied onto the 2D canvas, then the 2D layer
 // (labels, counters) and the captions go on top. window.OP is the API tools/capture.mjs drives.
-import { W, H, setCtx, ctx, clamp } from './core/lib.js';
+import { W, H, setSize, setCtx, ctx, clamp } from './core/lib.js';
 import { T, loadTiming } from './core/timing.js';
 import { buildCaptions, drawCaption, captionList } from './core/captions.js';
 import { makeEngine, RES, AA } from './core/engine.js';
 import { buildShots } from './shots.js';
 
+// Stage size: ?w=1920&h=1080 for 16:9, default 1080x1920 (9:16). tools/capture.mjs passes QS/VID_W/VID_H.
+const _q = new URLSearchParams(location.search);
+const _w = +_q.get('w') || 1080, _h = +_q.get('h') || 1920;
+if (_w !== W || _h !== H) { setSize(_w, _h); }
 const cv = document.getElementById('cv'), GL = document.getElementById('gl');
+if (cv.width !== _w || cv.height !== _h) { cv.width = _w; cv.height = _h; }
 setCtx(cv.getContext('2d'));
 const OP = (window.OP = { ready: false });
 
@@ -30,7 +35,7 @@ function draw(t) {
     const script = await (await fetch('script.json', { cache: 'no-store' })).json();
     await loadTiming();
     buildCaptions(script);
-    GL.width = Math.round(1080 * RES); GL.height = Math.round(1920 * RES);
+    GL.width = Math.round(_w * RES); GL.height = Math.round(_h * RES);
     const E = makeEngine(GL, { w: GL.width, h: GL.height, samples: AA });
     const { shots, cues } = buildShots(E);
     shots.sort((a, b) => a.at - b.at);
@@ -39,7 +44,9 @@ function draw(t) {
     OP.draw = draw;
     OP.frame = (t, q = 0.92) => { draw(t); return cv.toDataURL('image/jpeg', q); };
     OP.shots = () => shots.map((s, i) => ({ id: s.id, at: +s.at.toFixed(3), end: +(i < shots.length - 1 ? shots[i + 1].at : T.dur).toFixed(3), note: s.note || '' }));
-    OP.captions = () => captionList().map((c) => ({ s: +c.s.toFixed(3), e: +c.e.toFixed(3), text: c.words.map((w) => (w.hi ? '*' : '') + w.txt).join(' ') }));
+    OP.captions = () => captionList().map((c) => ({ s: +c.s.toFixed(3), e: +c.e.toFixed(3), text: c.words.map((w) => w.txt).join(' '), words: c.words.map((w) => ({ w: w.txt, s: +w.s.toFixed(3), e: +w.e.toFixed(3) })) }));
+    OP.activeWord = (t) => { const hit = T.words.find((w) => t >= w.s && t < w.e); return hit ? { w: hit.w, line: hit.line, s: hit.s, e: hit.e } : null; };
+    OP.size = () => ({ w: cv.width, h: cv.height });
     OP.cues = () => cues.slice().sort((a, b) => a.t - b.t);
     OP.ready = true;
     const q = new URLSearchParams(location.search);

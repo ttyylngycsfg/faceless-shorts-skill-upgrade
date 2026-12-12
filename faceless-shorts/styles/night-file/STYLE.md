@@ -1,4 +1,4 @@
-# Night File 3D: unsolved mysteries and true crime, 9:16
+# Night File 3D: unsolved mysteries and true crime, 9:16 and 16:9
 
 Quiet, uneasy, investigative. Dark 3D places with ONE light source, faceless people: witnesses are near-black with a
 thin red rim light, the person the story is about glows solid red. Typewriter dates and captions, evidence inserts
@@ -12,7 +12,9 @@ Example: `example/` = **THE MAN WHO JUMPED OUT OF A PLANE** (D.B. Cooper, 1971; 
   against primary sources (FBI, court records, major outlets) and listed in `script.json` "sources"; treat victims and
   families with respect; never accuse a real living person.
 - Slow: 3-5 s shots, push-ins and drifts. Pauses between sentences are longer (`gap` 0.4).
-- Captions: FreeMono typewriter, sentence case, 2-5 words, cream with one red word, typed on letter by letter (y 1560).
+- Captions: LIVE karaoke in the typewriter look (v3) — FreeMono, sentence case, 2-5 words, cream typed on
+  letter by letter, the ACTIVE spoken word red exactly while spoken (past words cream, upcoming dimmed), from the
+  exact `data/words.json` timings (`scripts/voice_kokoro_exact.py`). Portrait y 1560; landscape up to 4 words/chunk.
 - Dates type on top-left: `K.dateStamp('NOV 24, 1971', 'FLIGHT 305 · PORTLAND', p, 80, 300)`.
 - Narration: low and calm, `am_onyx` x0.95. Music `"tension"`.
 
@@ -34,3 +36,7 @@ UNSOLVED stamp. End on silence and the drone.
 - Camera inside a light cone = flat brown frame. Seats or walls between camera and subject = blocked view.
 - Too-tight framing on a dark doorway reads as an empty frame: use a wider lens (`fov: 58`) for dark spaces.
 - Rendering speed: see Deep Dive STYLE.md section 5.
+- Aspect (v3): stage is variable (9:16 default, 16:9 supported; `VID_W/VID_H/QS` in capture). Anchor 2D inserts
+  (caseFile, paper, dateStamp, redCircle) at `X(f)/Y(f)` fractions and scale them by `U()`; full-frame kit scenes
+  (corridor, houseNight, caseWall) already follow `W/H`. Lengths: the example's ~36 s classic, and 130 s+ long
+  investigations by chaptering more shots on the `cut(i)`/`Wd()` narration clock (see SKILL.md §3b).
