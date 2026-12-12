@@ -35,7 +35,9 @@ Pillow slideshow experiment was removed in v3 for exactly that reason; never del
 - **Use a real style engine at length.** For 2D topics use **Inside Out** (upgraded in v3:
   variable stage size, karaoke captions, space/earth kit components) — demo:
   `examples/long-2d-moon-receding/` (39 shots, the original hero `K.man`, flat palette, procedural
-  music/SFX). 3D styles can also be chaptered longer; expect long software-GL renders (see §3D).
+  music/SFX). All six styles are upgraded the same way (v3): same engine, characters and themes,
+  variable stage, karaoke captions in each style's original caption look, classic shorts and
+  130 s+ chaptered long films in both aspects. 3D styles: expect long software-GL renders (see §3D).
 - **Object library: reuse first, then extend.** The six styles ship ~136 drawable components
   (heroes, sets, props, graphics; full audited list in `docs/COMPONENT-INVENTORY.md` at repo
   root). Reuse what fits the topic; write any missing real-world objects as new functions in
@@ -43,15 +45,16 @@ Pillow slideshow experiment was removed in v3 for exactly that reason; never del
   demo's Earth/Moon/laser components were added), and compose them in `shots.js`. The library
   is a starting zoo, not a closed asset pack (3D styles: build new forms from the 12 SDF
   primitives in `sdf.js`).
-- **Aspects: 9:16 (1080×1920) and 16:9 (1920×1080).** Inside Out v3 is aspect-parameterized:
+- **Aspects: 9:16 (1080×1920) and 16:9 (1920×1080).** All six styles in v3 are aspect-parameterized:
   `lib.js` `setSize/W/H/U()/X()/Y()/capTopFrac()`, `?w=&h=` page params, `VID_W/VID_H` +
   `QS='&w=..&h=..'` in `tools/capture.mjs`. New shots MUST lay out with `X(f)/Y(f)/U()` fractions
   and keep the action above `capTopFrac()` — one `shots.js` then renders both aspects.
   (Legacy shot files written in absolute 1080×1920 pixels still render, framed by their `cam`, but
   new work uses fractions.)
 - **Live subtitles, word-accurate (karaoke) — default voice is the ORIGINAL Kokoro voice.**
-  Captions highlight the ACTIVE spoken word yellow (with a pop + underline) using the exact
-  per-word `s/e` in `data/words.json`. Generate them with `scripts/voice_kokoro_exact.py`:
+  Captions highlight the ACTIVE spoken word in each style's own caption look (yellow in Deep Dive/
+  Inside Out/Tall Tale, red in Night File's typewriter, crimson on Paper Atlas torn strips, gold on
+  Stick Story's dark bar), using the exact per-word `s/e` in `data/words.json`. Generate them with `scripts/voice_kokoro_exact.py`:
   the original default voice (`am_michael`; the PyTorch Kokoro backend) returns its duration
   predictor's exact per-phoneme frame counts (`pred_dur`, 25 ms/frame — the audio is generated
   from them), mapped back to words and onset-aligned per sentence; `data/lines.json` header
@@ -75,12 +78,12 @@ Pillow slideshow experiment was removed in v3 for exactly that reason; never del
 
 | style | what it makes | length · aspect |
 |---|---|---|
-| **Deep Dive 3D** `deep-dive` | the flagship, Zack D. Films-like: sculpted 3D people in sunlit sets, glowing x-ray bodies, camera journeys through blood vessels, shallow focus. "What happens if…?" body and science | 30-45 s · 9:16 |
-| **Night File 3D** `night-file` | unsolved mysteries / true crime: dark 3D places with one light, faceless people (the subject glows red), typewriter dates, case-file inserts | 30-45 s · 9:16 |
-| **Inside Out** `inside-out` | flat 2D "What happens if…?" explainer: a simple hero, x-ray cutaways, bold 1-3 word captions, punchy cuts | 25-40 s · 9:16 |
-| **Stick Story** `stick-story` | "What would you do if…?" survival steps: stick people with acting eyes, flat rooms day/night, gold step cards | 30-45 s · 9:16 |
-| **Paper Atlas** `paper-atlas` | history in cut paper: parchment maps, crimson routes, gold date ribbons, period figures | 30-45 s · 9:16 |
-| **Tall Tale 3D** `tall-tale` | funny true stories: flat 2D cartoon people (big round heads, ink outlines) acting in a sunny 3D small-town world, camera always moving, one-word captions | 40-60 s · 9:16 |
+| **Deep Dive 3D** `deep-dive` | the flagship, Zack D. Films-like: sculpted 3D people in sunlit sets, glowing x-ray bodies, camera journeys through blood vessels, shallow focus. "What happens if…?" body and science | 30-45 s classic · 130 s+ long · 9:16 and 16:9 |
+| **Night File 3D** `night-file` | unsolved mysteries / true crime: dark 3D places with one light, faceless people (the subject glows red), typewriter dates, case-file inserts | 30-45 s classic · 130 s+ long · 9:16 and 16:9 |
+| **Inside Out** `inside-out` | flat 2D "What happens if…?" explainer: a simple hero, x-ray cutaways, bold 1-3 word captions, punchy cuts | 25-40 s classic · 130 s+ long · 9:16 and 16:9 |
+| **Stick Story** `stick-story` | "What would you do if…?" survival steps: stick people with acting eyes, flat rooms day/night, gold step cards | 30-45 s classic · 130 s+ long · 9:16 and 16:9 |
+| **Paper Atlas** `paper-atlas` | history in cut paper: parchment maps, crimson routes, gold date ribbons, period figures | 30-45 s classic · 130 s+ long · 9:16 and 16:9 |
+| **Tall Tale 3D** `tall-tale` | funny true stories: flat 2D cartoon people (big round heads, ink outlines) acting in a sunny 3D small-town world, camera always moving, one-word captions | 40-60 s classic · 130 s+ long · 9:16 and 16:9 |
 | **Inside Out Long** (v3) | the Inside Out 2D engine at length: animated hero + real-world objects (Earth, Moon, telescopes, lasers, tides, coral, eclipses), live karaoke subtitles highlighting the spoken word, chapters engineered to ~130 s+. Demo: `examples/long-2d-moon-receding/` | **130 s – 3 min+ · 9:16 and 16:9** |
 
 Classic-style lengths above are the *examples'* lengths. For 130 s+ write more chapters in the
@@ -103,7 +106,7 @@ contact sheet and clip it names and look at them.
 ## 1. Intake (ONE message, defaults filled in)
 Ask only what's unknown, all at once: topic (or "you pick 3 ideas"), a link to a short whose format they like (optional),
 length (**classic ~30 s** · **long 130 s+** — if long, budget words first: ~340 words for 130 s, ~2.6 words/s;
-run `voice_kokoro_exact.py --estimate-only --target-seconds N`), aspect (**9:16 1080×1920** default · **16:9 1920×1080** — Inside Out v3 renders both from one shots.js with relative layout; see STYLE.md), voice (`SKILL/scripts/py SKILL/scripts/voice.py --list`; default `am_michael`), voiceover mode:
+run `voice_kokoro_exact.py --estimate-only --target-seconds N`), aspect (**9:16 1080×1920** default · **16:9 1920×1080** — every style renders both from one shots.js with relative layout; see STYLE.md), voice (`SKILL/scripts/py SKILL/scripts/voice.py --list`; default `am_michael`), voiceover mode:
 **AI voice** (default) · **their own recording** (they record after seeing the script; `words.py --audio`) ·
 **captions-only** (no voice yet; `estimate.py`), music (built-in bed · none · their own royalty-free file), end line / handle.
 "Just go" = the defaults.

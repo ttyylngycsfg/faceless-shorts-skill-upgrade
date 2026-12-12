@@ -1,10 +1,12 @@
-# Quick Start — Faceless Shorts v3 (animated 2D, 130 s+ long videos, 9:16 + 16:9)
+# Quick Start — Faceless Shorts v3 (all six styles, 130 s+ long videos, 9:16 + 16:9)
 
 Make a narrated, faceless animated video from a topic — script, AI voice, **live karaoke subtitles
 that highlight the spoken word as it's said**, animated 2D characters/objects, sound and music — $0, no API keys.
 
 **Long videos (130 s+) are the same animated engine with more chapters** (reference demo:
 `examples/long-2d-moon-receding/`, 191.7 s, 39 animated shots). There is no slideshow mode.
+All six styles are upgraded to v3 the same way — variable stage (9:16 + 16:9), live karaoke
+captions in each style's original caption look, classic shorts and 130 s+ long films.
 
 ---
 
@@ -35,6 +37,10 @@ bash scripts/new_video.sh deep-dive my-first-short
 # edit ~/faceless-shorts/my-first-short/script.json + src/shots.js, then follow SKILL.md §3
 ```
 
+The six styles (Deep Dive 3D, Night File 3D, Inside Out, Stick Story, Paper Atlas, Tall Tale 3D)
+each render classic shorts and 130 s+ long films at 9:16 and 16:9 from one `shots.js`; see
+`SKILL.md`'s style table for what each style makes.
+
 Install this skill into your agent: put `faceless-shorts/` at `~/.claude/skills/faceless-shorts/`,
 start a new session, ask: *"Make a 2-minute Inside Out long video about black holes, 16:9"* or
 *"Make a Deep Dive 3D short: what happens if you crack your knuckles?"*
@@ -64,8 +70,9 @@ no edge-tts voices. `scripts/voice_kokoro_exact.py` synthesises each sentence in
 PyTorch Kokoro backend and reads its **duration predictor's exact per-phoneme frame counts**
 (`pred_dur`, 25 ms/frame — the audio is generated from them), mapped back to script words and
 onset-aligned to the decoded audio (`data/lines.json` records `exact_words: true`; 466/466 words
-exact in the demo). `core/captions.js` then highlights the active word yellow as it is spoken
-(previous words white, upcoming dimmed) — the text on screen is taken from the spoken words, so
+exact in the demo). `core/captions.js` then highlights the active word as it is spoken, in each style's own caption
+look and colour (yellow in Deep Dive/Inside Out/Tall Tale, red in Night File, crimson in Paper
+Atlas, gold in Stick Story; previous words plain, upcoming dimmed) — the text on screen is taken from the spoken words, so
 it cannot drift from the audio. Needs torch + the `kokoro` package + espeak-ng (installed by
 `setup.sh`; weights ~330 MB download once). (The classic Kokoro+Whisper path still works for
 Shorts; its timings are Whisper-estimated — don't use it for karaoke-accurate delivery.)
@@ -79,7 +86,7 @@ Shorts; its timings are Whisper-estimated — don't use it for karaoke-accurate 
    `X(f)/Y(f)/U()`, keep action above `capTopFrac()`, cues per shot) → `cues` → `mix.py` → QA sheet
    (`capture.mjs sheet review/all.jpg 2 6` for long films) → render each aspect.
 4. Verify: `ffprobe` duration ≥ target in both files, `volumedetect` mean > −50 dB, and mid-word
-   frames (`capture.mjs frames`) show the spoken word highlighted yellow.
+   frames (`capture.mjs frames`) show the spoken word highlighted in the style's active-word colour.
 
 `script.json` (unchanged format):
 ```json
@@ -126,7 +133,7 @@ faceless-shorts/
   SKILL.md                 full agent instructions (styles, long-form §3b, QA, publishing)
   scripts/                 setup · selftest · selftest_long · voice · voice_kokoro_exact (default long voice, exact timings)
                            words · estimate · new_video
-  styles/<style>/          STYLE.md + style-sheet.png + example/ (Inside Out engine is v3: both aspects + karaoke)
+  styles/<style>/          STYLE.md + style-sheet.png + example/ (all six engines are v3: both aspects + karaoke)
   examples/long-2d-moon-receding/   reference 130 s+ animated project (39 shots, both aspects)
 docs/UPGRADE-2.0.md        upgrade history (v3 supersedes the v2 slideshow experiment)
 ```

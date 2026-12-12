@@ -7,7 +7,10 @@ word-synced captions, animation, sound effects and music, rendered to MP4. No AI
 original engines — same 2D hero/characters/themes, more chapters and real-world components —
 at **9:16 (1080×1920) and 16:9 (1920×1080)** from one shot list, with **live karaoke subtitles**
 highlighting the active spoken word from exact word timings (`scripts/voice_kokoro_exact.py`, original Kokoro voice),
-a `--min-seconds` guard, and a word-budget estimator (~340 words for 130 s).
+a `--min-seconds` guard, and a word-budget estimator (~340 words for 130 s). All six styles carry
+the v3 upgrade in their own look: Deep Dive 3D, Night File 3D, Paper Atlas, Stick Story and
+Tall Tale 3D join Inside Out with both aspects, karaoke captions in their original caption style
+(active word yellow / red / crimson / gold / yellow respectively), classic shorts and 130 s+ longs.
 
 **→ Start here: [`QUICKSTART.md`](QUICKSTART.md)** (60-second path, word budgets, troubleshooting).
 
@@ -44,7 +47,7 @@ Start a new session and ask:
 
 **Layout:** `QUICKSTART.md` (start here) · `SKILL.md` (what Claude follows) · `scripts/` (setup, selftest, selftest_long,
 new_video, voice, voice_kokoro_exact, words, estimate) · `styles/<style>/` (`style-sheet.png`, `STYLE.md`, `example/` =
-a complete project that renders as-is; Inside Out engine is aspect-variable + karaoke) ·
+a complete project that renders as-is; all six engines are aspect-variable + karaoke) ·
 `examples/long-2d-moon-receding/` (reference 130 s+ animated project, both aspects).
 
 **Licenses:** the code, stories, drawings and sound are original and free to use in your videos. Inter font: SIL Open Font

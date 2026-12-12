@@ -130,3 +130,61 @@ copies, same folder):
   MD5 `066ddd8423a93bac8d8af506f4d2b1da` (matches local; copy in
   `/artifacts/`); karaoke highlight verified at sampled Kokoro word
   instants (lasers/going) in the encoded file.
+
+## Addendum 3 (2026-12-12) — all six styles upgraded to v3
+
+The remaining five styles (Deep Dive 3D, Night File 3D, Paper Atlas,
+Stick Story, Tall Tale 3D) were ported one by one to the Inside Out v3
+pattern, each on its own stacked branch
+(`feat/deep-dive-16x9-karaoke-long` `8bd9028`,
+`feat/night-file-16x9-karaoke-long` `bc0aad3`,
+`feat/paper-atlas-16x9-karaoke-long` `c295a11`,
+`feat/stick-story-16x9-karaoke-long` `9016227`,
+`feat/tall-tale-16x9-karaoke-long` `4f1c9cf`, then
+`feat/all-styles-16x9-karaoke-docs`). Original themes, characters and use
+cases are unchanged (SKILL.md table use-case text verbatim; only the
+length/aspect column changed); each style keeps its own caption look with
+only the active word highlighted (yellow Deep Dive/Inside Out/Tall Tale,
+red Night File typewriter, crimson Paper Atlas torn strips, gold Stick
+Story dark bar). The five newly ported styles' examples were regenerated with
+`scripts/voice_kokoro_exact.py` in the style's original Kokoro voice
+(Deep Dive `am_michael`, Night File `am_onyx` x0.95, Paper Atlas
+`bm_george`, Stick Story `am_puck`, Tall Tale `am_michael` x1.05), each
+`exact_words: true`, and `CHECK OK` at both 9:16 and 16:9 (3D styles with
+the official software-GL settings
+`SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024'`).
+
+One 16:9 demo film per style was rendered, verified (ffprobe +
+volumedetect + final-frame active-word colour counts at spoken instants),
+uploaded to the same optional GoFile folder
+(https://gofile.io/d/1XV9oGQR) and copied to `/artifacts/` (not in git):
+
+- Deep Dive 3D — "What happens if you hold in a sneeze?" 52.08 s,
+  1920x1080 h264+aac, mean -18.0 dB, max -0.9 dB,
+  `what-happens-if-you-hold-in-a-sneeze--deep-dive-3d.mp4`,
+  MD5 `8d306cf8a4dfa049ec57ae0763f81edd`.
+- Night File 3D — "The Sodder children" (unsolved mystery), 54.83 s,
+  1920x1080 h264+aac, mean -17.9 dB, max -1.0 dB,
+  `the-sodder-children--night-file-3d.mp4`,
+  MD5 `d4b7f0b728d469ace57196f642b40158`; final-frame red active-word
+  QA 418/349/553 px at `smoke.`/`gone.`/`nothing.`.
+- Paper Atlas — Magellan circumnavigation (long form), 150.83 s,
+  1920x1080 h264+aac, mean -16.3 dB, max -1.0 dB,
+  `how-one-fleet-sailed-around-the-world--paper-atlas.mp4`,
+  MD5 `9912a2fb0e4ba73b3996dc2c6a1eb203`; final-frame crimson QA
+  429/622/555 px at `sails`/`Pacific,`/`world.`.
+- Stick Story — "What would you do if you smelled gas?" 98.00 s,
+  1920x1080 h264+aac, mean -17.8 dB, max -0.9 dB,
+  `what-would-you-do-if-you-smell-gas--stick-story.mp4`,
+  MD5 `2417090a5d898262243e8e864d551400`; final-frame gold QA
+  1168/519/1007 px at `electrical.`/`gas.`/`upwind,`.
+- Tall Tale 3D — Owney the postal dog (funny true story; custom flat
+  dog cut-out in the style's recipe), 85.53 s, 1920x1080 h264+aac,
+  mean -18.5 dB, max -1.0 dB,
+  `the-dog-who-rode-the-mail-trains--tall-tale-3d.mp4`,
+  MD5 `201ba128affcbefc180f7f3e90a8055b`; final-frame yellow QA
+  3781/3020/3797/5122 px at `jumped`/`medal.`/`spotted.`/`everywhere.`.
+
+Frame QA throughout was programmatic (active-word colour-pixel counts,
+ffprobe/volumedetect); no image viewing is available in this sandbox, so
+a human should still eyeball each demo before publishing.
