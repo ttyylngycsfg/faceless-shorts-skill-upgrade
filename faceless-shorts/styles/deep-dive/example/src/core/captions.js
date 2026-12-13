@@ -1,7 +1,8 @@
 // Captions v2 — LIVE karaoke subtitles: the active spoken word is highlighted yellow the moment
 // it is spoken, using the exact per-word timings in data/words.json (s/e per word, from
 // scripts/voice_kokoro_exact.py's pred_dur frames — or words.py/estimate.py timings if you used those).
-// Chunks come from the SPOKEN words themselves, so displayed text can never drift from the audio.
+// Authored script "caps" breaks are honoured (displayed text as authored, timed onto the
+// spoken words); lines without caps chunk uniformly from the SPOKEN words, so text cannot drift.
 //   past word: white · ACTIVE word: yellow, pops slightly larger + underline · upcoming word: dimmed
 // Deep Dive look preserved: sentence case, Inter Black, white with a thick ink outline, centre lower third.
 // Portrait (9:16): 3 words/chunk, ~118px at 1080w (as before). Landscape (16:9): up to 4 words/chunk.
@@ -25,14 +26,50 @@ export function buildCaptions(script) {
   caps = [];
   script.lines.forEach((ln, i) => {
     const ws = lineWords(i); if (!ws.length) return;
-    for (let k = 0; k < ws.length; k += CAP.perChunk) {
-      const chunk = ws.slice(k, k + CAP.perChunk);
-      caps.push({
-        line: i,
-        s: chunk[0].s - 0.03,
-        e: chunk[chunk.length - 1].e,
-        words: chunk.map((w) => ({ txt: String(w.w), s: w.s, e: w.e })),
+    if (ln.caps) {
+      // Authored caps chunking (the original rhythm): "|" breaks are honoured and the displayed
+      // words are the authored ones ("*" stripped). Chunk starts are found in the spoken words
+      // exactly as the original did (first-word match, else proportional by display-word count);
+      // each displayed word then rides the spoken token at its position in the chunk span, so
+      // the ACTIVE word still highlights live. Caps may be a shortened display text (e.g. "1971"
+      // for "nineteen seventy-one"): extra spoken tokens in a span simply play under the held
+      // chunk, and only if displayed words outnumber spoken tokens do they spread across the span.
+      const nm = (w) => String(w).toLowerCase().replace(/[^a-z0-9']+/g, '');
+      const dispChunks = ln.caps.split('|').map((c) => c.replace(/\*/g, '').split(/\s+/).filter(Boolean)).filter((c) => c.length);
+      const N = dispChunks.reduce((a, c) => a + c.length, 0);
+      const starts = [];
+      let acc = 0, from = 0;
+      dispChunks.forEach((disp, j) => {
+        const first = nm(disp[0]);
+        let idx = j === 0 ? 0 : ws.findIndex((w, k) => k > from && first && (nm(w.w) === first || (first.length > 2 && nm(w.w).startsWith(first))));
+        if (idx < 0) idx = Math.max(from + (j ? 1 : 0), Math.min(ws.length - 1, Math.round(acc * ws.length / Math.max(1, N))));
+        starts.push(idx); acc += disp.length; from = idx;
       });
+      const lineEnd = T.lines[i].end;
+      dispChunks.forEach((disp, j) => {
+        const idx = starts[j];
+        const nextIdx = j + 1 < starts.length ? starts[j + 1] : ws.length;
+        const spanEnd = j + 1 < starts.length ? ws[starts[j + 1]].s : lineEnd;
+        let words;
+        if (disp.length <= nextIdx - idx) {
+          words = disp.map((txt, k) => { const tok = ws[Math.min(ws.length - 1, idx + k)]; return { txt, s: tok.s, e: tok.e }; });
+        } else {
+          const t0 = ws[idx].s, tot = disp.reduce((a, w) => a + w.length + 1, 0);
+          let a2 = 0;
+          words = disp.map((txt) => { const s = t0 + (spanEnd - t0) * a2 / tot; a2 += txt.length + 1; return { txt, s, e: t0 + (spanEnd - t0) * a2 / tot }; });
+        }
+        caps.push({ line: i, s: ws[idx].s - 0.03, e: spanEnd, words });
+      });
+    } else {
+      for (let k = 0; k < ws.length; k += CAP.perChunk) {
+        const chunk = ws.slice(k, k + CAP.perChunk);
+        caps.push({
+          line: i,
+          s: chunk[0].s - 0.03,
+          e: chunk[chunk.length - 1].e,
+          words: chunk.map((w) => ({ txt: String(w.w), s: w.s, e: w.e })),
+        });
+      }
     }
   });
   caps.forEach((c, k) => {
