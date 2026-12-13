@@ -265,3 +265,39 @@ The only intentional caption change beyond the highlight itself is
 the uniform spoken-word chunking noted above (Tall Tale excepted);
 restore authored `caps` breaks in the other five if that editorial
 rhythm is ever wanted back.
+
+## Addendum 5 (2026-12-13) — authored caps chunking restored (5 styles)
+
+The follow-up was implemented on `kilo/royal-stone-a23` (`23f025a`):
+Deep Dive 3D, Night File 3D, Inside Out, Stick Story and Paper Atlas
+now honour authored script `caps` break points exactly like the
+original skill (and Tall Tale 3D already did), with the active spoken
+word highlighted live inside each authored chunk. Displayed subtitle
+text is the authored text (`*` stripped, case as authored); chunk
+starts in the spoken words use the original matching logic
+(first-word match, proportional fallback), displayed words ride the
+spoken tokens at their span positions, shortened display text (e.g.
+`1971` for "nineteen seventy-one") holds under the extra spoken
+tokens, and lines without `caps` keep the uniform spoken chunking as
+fallback. Verified: alignment unit check over every example script
+(authored chunk counts preserved exactly), `CHECK OK` at 9:16 and
+16:9 in all five styles.
+
+One demo re-rendered with the restored rhythm — Stick Story,
+"What would you do if you smelled gas?" (authored phrase breaks,
+e.g. the single-word chunk `electrical.` and `no switches,`):
+98.00 s, 1920x1080 h264+aac, mean -17.8 dB, max -0.9 dB,
+`what-would-you-do-if-you-smell-gas--stick-story.mp4`,
+MD5 `dfe020830028e09f5fe9a724e672867c` (replaces the Addendum 3
+Stick Story copy); final-frame gold QA 1145/1143/1005 px at
+`electrical.`/`switches,`/`upwind,`, OCR of the caption band at
+9.25 s reads the authored chunk `electrical.`.
+
+GoFile note: the original shared demo folder
+(`https://gofile.io/d/1XV9oGQR`) no longer exists — the upload API
+reports it deleted (`error-notFound`) and folder creation is not
+available on this API surface, so this demo was uploaded to the
+account root instead: https://gofile.io/d/IfuCPJ2e (MD5 matches the
+local file; copy in `/artifacts/`). Earlier demo files were uploaded
+to the now-deleted folder; local/`/artifacts/` copies are unaffected
+and unchanged except the Stick Story file above.
