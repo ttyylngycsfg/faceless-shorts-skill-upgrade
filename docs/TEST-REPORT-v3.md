@@ -188,3 +188,80 @@ uploaded to the same optional GoFile folder
 Frame QA throughout was programmatic (active-word colour-pixel counts,
 ffprobe/volumedetect); no image viewing is available in this sandbox, so
 a human should still eyeball each demo before publishing.
+
+## Addendum 4 (2026-12-13) — original-vs-kilo audit: nothing original lost
+
+Question: does the v3 upgrade in this branch lose any of the original
+skill's characters, motions, objects or other richness (the things that
+make the original videos monetizable), per style?
+
+Method: extracted the pristine original from the upstream repo
+(github.com/ttyylngycsfg/faceless-shorts-skill —
+`faceless-shorts-skill.zip`) and compared it against
+`kilo/royal-stone-a23` (`49a1bec`) per style: exported components,
+palette, pose/mood vocabulary, shot/cue/word-trigger counts, caption
+parameters, engine settings, plus rendered-frame motion proof
+(frame-diff % over 0.5 s and frame variance, original vs current at
+9:16, same instants).
+
+Findings, all six styles:
+
+- **No component, file or character system removed.** Every style:
+  0 exports removed, 0 core files removed (only additions: the v3
+  stage helpers `setSize/X/Y/U/capTopFrac`, `capLayout`, and for
+  Inside Out 14 new space/earth components). Palettes identical
+  (Inside Out palette is a superset). Pose/mood vocabularies identical
+  (Stick Story moods; Tall Tale poses walk/stand/sit/run/jump and
+  moods happy/proud/laugh/shock/worried/angry/sad/neutral).
+- **Character/object engines byte-identical where kept separate:**
+  Deep Dive `human.js/sdf.js/sets.js`, Night File
+  `human.js/sdf.js/sets3d.js`, Tall Tale `toon.js/world.js/props.js`
+  are unchanged files. The 2D kits (Inside Out/Stick Story/Paper
+  Atlas) keep every component and the same draw-call counts
+  (Stick/Paper primitive counts identical; Inside Out superset).
+- **Motions/cameras identical counts:** shots per example unchanged
+  (Deep Dive 11, Night File 11, Inside Out 11, Stick Story 12,
+  Paper Atlas 10, Tall Tale 21), SFX cue counts unchanged
+  (20/23/29/36/26/50), `Wd()` word triggers, walk/phase, mood sets
+  and `sin(t)` animation counts unchanged, every shot still moves
+  the camera. `tools/mix.py` (music/SFX) and every example
+  `script.json` are identical to the original. Engine diffs are only
+  the live stage size + the `uAsp` vignette uniform (exactly the
+  original `0.5625` at 9:16); tone curve, saturation, bloom and
+  depth-of-field settings untouched.
+- **Captions:** each style's original look preserved (Deep Dive/
+  Inside Out Inter Black white + ink outline; Night File FreeMono
+  typewriter cream; Stick Story white on dark bar; Paper Atlas ink
+  serif on torn strip; Tall Tale white heavy outline centre) with
+  the **same highlight colour as the original** (yellow/red/gold/
+  crimson/yellow/Tall yellow) now following the spoken word instead
+  of the original static `*`-marked/longest word. Case preserved per
+  style (Inside Out uppercase, others as authored). One deliberate
+  simplification to note: Deep Dive/Night File/Inside Out/Stick
+  Story/Paper Atlas now chunk captions into uniform 3-word groups
+  from the spoken words (4-5 in landscape) instead of honouring the
+  script's authored `caps` break points; Tall Tale honours `caps`
+  exactly as the original. Chunk size, font, size, position and
+  colours at 9:16 are as the original.
+- **Motion proof (rendered, 9:16):** inter-frame change over 0.5 s —
+  Stick Story orig 6.2/0.8% vs current 9.0/6.3%; Paper Atlas
+  7.0/7.4% vs 8.8/7.9%; Inside Out 95.7/92.8% vs 97.4/95.0% (shot
+  cuts in window, both versions); Deep Dive 4.7% vs 15.7%; Night
+  File 1.2% vs 7.6%; Tall Tale 95.5% vs 95.5% with near-identical
+  frame variance. Differences are beat offsets from the regenerated
+  exact-Kokoro timings (shots are word-anchored via `Wd()`, so
+  motions still land on their words), not lost animation.
+- **Aspect/duration additions lose nothing:** at 16:9 the same
+  `shots.js` renders with characters at the same pixel scale
+  (`U()=1` at both aspects; 3D vertical framing unchanged, wider
+  horizontal view of the same sets) — proven by the five 16:9 demo
+  films in Addendum 3. Long form adds chapters on the same
+  `cut(i)`/`Wd()` clock.
+
+Verdict: the branch is the original skill **plus** ratio, duration
+and live active-word captions — characters, motions, objects, sets,
+cameras, sounds and caption themes are intact in all six styles.
+The only intentional caption change beyond the highlight itself is
+the uniform spoken-word chunking noted above (Tall Tale excepted);
+restore authored `caps` breaks in the other five if that editorial
+rhythm is ever wanted back.
